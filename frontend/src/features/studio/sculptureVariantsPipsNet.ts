@@ -286,20 +286,23 @@ export const VARIANTS_PIPSNET: Record<string, VariantEvaluator> = {
     },
     mini(idx, _cnt, t, boost, sc) {
       const rotY = -0.18 + Math.sin(t * 0.48) * 0.30;
-      // Super crisp twin ivory dominoes + colored Pips base + purple neural spark!
+      // Twin solid ivory dominoes with bold pips standing over a 4-color NYT Pips board!
       const pts: Array<[number, number, number, string, number]> = [
-        [-0.22, 0.22, 0, IVORY, 0.96],
-        [-0.22, 0.02, 0, PIPS_INDIGO, 0.88],
-        [-0.22, -0.18, 0, IVORY, 0.96],
-        [-0.22, 0.22, 0.13, PIP_INK, 0.58],
-        [0.22, 0.18, 0.04, IVORY, 0.96],
-        [0.22, -0.02, 0.04, PIPS_INDIGO, 0.88],
-        [0.22, -0.22, 0.04, IVORY, 0.96],
-        [0.22, -0.22, 0.17, PIPS_INDIGO, 0.58],
-        [-0.22, -0.36, 0, CORAL, 0.82],
-        [0, -0.36, 0.06, MINT, 0.82],
-        [0.22, -0.36, 0, SKY, 0.82],
-        [0, 0.36, 0.04, PIPS_VIOLET, 0.86],
+        // Left upright ivory domino (2 touching halves + 2 contrasting pips)
+        [-0.21, 0.22, 0.0, IVORY, 1.05],
+        [-0.21, 0.04, 0.0, IVORY, 1.05],
+        [-0.21, 0.23, 0.11, PIP_INK, 0.50],
+        [-0.21, 0.03, 0.11, PIPS_INDIGO, 0.50],
+        // Right upright ivory domino (slightly raised for dynamic depth)
+        [0.19, 0.26, 0.04, IVORY, 1.05],
+        [0.19, 0.08, 0.04, IVORY, 1.05],
+        [0.19, 0.27, 0.15, PIPS_INDIGO, 0.50],
+        [0.19, 0.07, 0.15, PIP_INK, 0.50],
+        // 4-color NYT Pips constraint board plinth underneath
+        [-0.27, -0.20, 0.02, PIPS_VIOLET, 0.98],
+        [-0.09, -0.20, 0.05, CORAL, 0.98],
+        [0.09, -0.20, 0.05, MINT, 0.98],
+        [0.27, -0.20, 0.02, GOLD, 0.98],
       ];
       const p = pts[idx % pts.length];
       const [dx, dy, dz] = rotateYX(p[0] * boost, p[1] * boost, p[2] * boost, rotY, 0.20);

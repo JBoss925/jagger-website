@@ -25,6 +25,7 @@ import { subscribeScaleUnit } from "../../utils/scaleUnit";
 import { computeCanvasPixelRatio, installBoundedCanvasSizing } from "../../utils/canvasResolution";
 import {
   CUBE_COUNT,
+  SWARM_POOL_COUNT,
   computeAllCubeTargets,
   getOverviewAnchor,
 } from "./CubeFormations";
@@ -160,6 +161,7 @@ type CubeState = {
   spinZ: number;
   delay: number;
   flipAxis: number;
+  wasHidden: boolean;
 };
 
 function easeOutBack(t: number, overshoot = 1.12): number {
@@ -276,12 +278,14 @@ function LivingCubeSwarm({
     initPivot.updateMatrix();
     const v = new Vector3();
 
-    cubesRef.current = Array.from({ length: CUBE_COUNT }, (_, i) => {
-      const cell = BOOT_HERO_CUBE[i];
+    cubesRef.current = Array.from({ length: SWARM_POOL_COUNT }, (_, i) => {
+      const cell = BOOT_HERO_CUBE[i % CUBE_COUNT];
+      const isSurplus = i >= CUBE_COUNT;
       if (bootHolding && cell) {
         v.set(cell.gx * 0.436, cell.gy * 0.436, cell.gz * 0.436).applyMatrix4(
           initPivot.matrix,
         );
+        const initScale = isSurplus ? 0 : 0.424;
         return {
           x: v.x,
           y: v.y,
@@ -289,7 +293,7 @@ function LivingCubeSwarm({
           rx: 0.48,
           ry: 0.68,
           rz: 0,
-          scale: 0.424,
+          scale: initScale,
           color: new Color(cell.color),
           startX: v.x,
           startY: v.y,
@@ -297,7 +301,7 @@ function LivingCubeSwarm({
           startRx: 0.48,
           startRy: 0.68,
           startRz: 0,
-          startScale: 0.424,
+          startScale: initScale,
           burstX: v.x,
           burstY: v.y,
           burstZ: v.z,
@@ -306,12 +310,14 @@ function LivingCubeSwarm({
           spinZ: cell.spinZ,
           delay: cell.microDelay,
           flipAxis: i % 3,
+          wasHidden: isSurplus,
         };
       }
-      const a = (i / CUBE_COUNT) * Math.PI * 2;
+      const a = (i / SWARM_POOL_COUNT) * Math.PI * 2;
       const sx = 0.8 + Math.cos(a) * 3.4;
       const sy = 2.8 + (i % 6) * 0.22;
       const sz = -1.2 + Math.sin(a) * 1.1;
+      const initScale = isSurplus ? 0 : 0.08;
       return {
         x: sx,
         y: sy,
@@ -319,7 +325,7 @@ function LivingCubeSwarm({
         rx: (i % 4) * (Math.PI / 2),
         ry: (i % 3) * (Math.PI / 2),
         rz: 0,
-        scale: 0.08,
+        scale: initScale,
         color: new Color("#9f82e6"),
         startX: sx,
         startY: sy,
@@ -327,15 +333,16 @@ function LivingCubeSwarm({
         startRx: 0,
         startRy: 0,
         startRz: 0,
-        startScale: 0.08,
+        startScale: initScale,
         burstX: sx,
         burstY: sy,
         burstZ: sz,
         spinX: 1,
         spinY: 1,
         spinZ: 0.5,
-        delay: (i / CUBE_COUNT) * 0.16,
+        delay: (i / SWARM_POOL_COUNT) * 0.16,
         flipAxis: i % 3,
+        wasHidden: isSurplus,
       };
     });
   }
@@ -362,14 +369,29 @@ function LivingCubeSwarm({
 
       for (let i = 0; i < states.length; i++) {
         const st = states[i];
-        const cell = BOOT_HERO_CUBE[i];
+        const parentIdx = i % CUBE_COUNT;
+        const parent = states[parentIdx];
+        const cell = BOOT_HERO_CUBE[parentIdx];
+        const isSurplus = i >= CUBE_COUNT;
+        if (isSurplus) {
+          // Newly split cubes emerge directly from their parent cube during the boot explosion
+          st.x = parent.x;
+          st.y = parent.y;
+          st.z = parent.z;
+          st.rx = parent.rx;
+          st.ry = parent.ry;
+          st.rz = parent.rz;
+          st.color.copy(parent.color);
+          st.scale = 0;
+        }
+        st.wasHidden = isSurplus;
         st.startX = st.x;
         st.startY = st.y;
         st.startZ = st.z;
         st.startRx = st.rx;
         st.startRy = st.ry;
         st.startRz = st.rz;
-        st.startScale = st.scale;
+        st.startScale = isSurplus ? 0 : st.scale;
 
         if (cell) {
           rotVec.set(cell.burstX, cell.burstY, cell.burstZ).applyMatrix4(rotObj.matrix);
@@ -386,15 +408,34 @@ function LivingCubeSwarm({
     }
 
     bootSplitActiveRef.current = false;
+    const visibleIndices: number[] = [];
+    for (let i = 0; i < states.length; i++) {
+      if (states[i].scale > 0.005) visibleIndices.push(i);
+    }
+
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
+      const wasHidden = st.scale <= 0.005;
+      st.wasHidden = wasHidden;
+      if (wasHidden && visibleIndices.length > 0) {
+        // Spawn/split seamlessly right out of an existing visible cube
+        const parent = states[visibleIndices[i % visibleIndices.length]];
+        st.x = parent.x;
+        st.y = parent.y;
+        st.z = parent.z;
+        st.rx = parent.rx;
+        st.ry = parent.ry;
+        st.rz = parent.rz;
+        st.color.copy(parent.color);
+        st.scale = 0;
+      }
       st.startX = st.x;
       st.startY = st.y;
       st.startZ = st.z;
       st.startRx = st.rx;
       st.startRy = st.ry;
       st.startRz = st.rz;
-      st.startScale = st.scale;
+      st.startScale = wasHidden ? 0 : st.scale;
       // Spatial wave sweeps cleanly left-to-right across the stage
       const normX = MathUtils.clamp((st.x + 5.5) / 11, 0, 1);
       st.delay = normX * 0.18 + (i % 5) * 0.008;
@@ -493,10 +534,11 @@ function LivingCubeSwarm({
       const spacing = 0.436 + hoverMix * 0.036;
       const subScale = 0.424 + hoverMix * 0.01;
 
-      for (let i = 0; i < CUBE_COUNT; i++) {
+      for (let i = 0; i < SWARM_POOL_COUNT; i++) {
         const st = states[i];
-        const cell = BOOT_HERO_CUBE[i];
+        const cell = BOOT_HERO_CUBE[i % CUBE_COUNT];
         if (!cell) continue;
+        const isSurplus = i >= CUBE_COUNT;
 
         localVec
           .set(cell.gx * spacing, cell.gy * spacing, cell.gz * spacing)
@@ -508,11 +550,11 @@ function LivingCubeSwarm({
         st.rx = rotX;
         st.ry = rotY;
         st.rz = rotZ;
-        st.scale = MathUtils.damp(st.scale, subScale, 9, delta);
+        st.scale = isSurplus ? 0 : MathUtils.damp(st.scale, subScale, 9, delta);
 
         dummy.position.set(st.x, st.y, st.z);
         dummy.rotation.set(st.rx, st.ry, st.rz);
-        dummy.scale.setScalar(st.scale);
+        dummy.scale.setScalar(isSurplus ? 0.00001 : st.scale);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
@@ -541,9 +583,27 @@ function LivingCubeSwarm({
       bootSplitActiveRef.current = false;
     }
 
-    for (let i = 0; i < CUBE_COUNT; i++) {
+    for (let i = 0; i < SWARM_POOL_COUNT; i++) {
       const st = states[i];
       const tgt = targets[i];
+      const targetHidden = tgt.scale <= 0.001;
+
+      if (st.wasHidden && targetHidden) {
+        // Stay cleanly parked & invisible without flashing or moving
+        st.x = tgt.x;
+        st.y = tgt.y;
+        st.z = tgt.z;
+        st.scale = 0;
+        dummy.position.set(st.x, st.y, st.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(0.00001);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        targetColor.set(tgt.color);
+        st.color.copy(targetColor);
+        mesh.setColorAt(i, st.color);
+        continue;
+      }
 
       if (reduced) {
         st.x = tgt.x;
@@ -554,8 +614,8 @@ function LivingCubeSwarm({
         st.rz = tgt.rz;
         st.scale = tgt.scale;
       } else if (isBootSplit) {
-        // Cohesive 2-stage intro: Stage 1 fractures the solid cube radially into 120 tumbling
-        // mini-cubes; Stage 2 smoothly curves those exact mini-cubes into the main page sculptures!
+        // Cohesive 2-stage intro: Stage 1 fractures the solid cube radially into tumbling
+        // mini-cubes (splitting extras seamlessly mid-flight); Stage 2 flows into main sculptures!
         const u = MathUtils.clamp((elapsed - st.delay) / duration, 0, 1);
         if (u < 1) {
           const splitP = MathUtils.clamp(u / 0.42, 0, 1);
@@ -572,10 +632,15 @@ function LivingCubeSwarm({
           st.y = MathUtils.lerp(by, tgt.y, arriveAmt) + arc * 0.42;
           st.z = MathUtils.lerp(bz, tgt.z, arriveAmt) + arc * 0.62;
 
-          const burstScale = MathUtils.lerp(st.startScale, 0.23, burstAmt);
-          st.scale =
-            MathUtils.lerp(burstScale, tgt.scale, Math.min(1, arriveP * 1.28)) *
-            (1 + arc * 0.12);
+          if (targetHidden) {
+            const fade = Math.max(0, 1 - arriveP * 1.45);
+            st.scale = MathUtils.lerp(st.startScale, 0.18, burstAmt) * fade;
+          } else {
+            const burstScale = MathUtils.lerp(st.wasHidden ? 0.001 : st.startScale, 0.23, burstAmt);
+            st.scale =
+              MathUtils.lerp(burstScale, tgt.scale, Math.min(1, arriveP * 1.28)) *
+              (1 + arc * 0.12);
+          }
 
           const burstRx = st.startRx + st.spinX * burstAmt * 1.65;
           const burstRy = st.startRy + st.spinY * burstAmt * 1.65;
@@ -593,14 +658,14 @@ function LivingCubeSwarm({
         } else {
           const dampRate = 13;
           st.scale = MathUtils.damp(st.scale, tgt.scale, dampRate, delta);
-          if (tgt.scale <= 0.001 && st.scale <= 0.012) {
+          if (targetHidden && st.scale <= 0.012) {
             st.x = tgt.x;
             st.y = tgt.y;
             st.z = tgt.z;
             st.rx = tgt.rx;
             st.ry = tgt.ry;
             st.rz = tgt.rz;
-            st.scale = 0.0001;
+            st.scale = 0;
           } else {
             st.x = MathUtils.damp(st.x, tgt.x, dampRate, delta);
             st.y = MathUtils.damp(st.y, tgt.y, dampRate, delta);
@@ -611,23 +676,36 @@ function LivingCubeSwarm({
           }
         }
       } else if (elapsed < st.delay) {
-        // Anticipation beat: hold cleanly at start pose with subtle 6% pre-launch squeeze
+        // Anticipation beat: active cubes squeeze subtly; newly spawning cubes wait inside parent at scale 0
         const antic = MathUtils.clamp(elapsed / Math.max(st.delay, 0.01), 0, 1);
         st.x = st.startX;
         st.y = st.startY;
         st.z = st.startZ;
-        st.scale = st.startScale * (1 - Math.sin(antic * Math.PI) * 0.07);
+        st.scale = st.wasHidden
+          ? 0
+          : st.startScale * (1 - Math.sin(antic * Math.PI) * 0.07);
       } else {
         const rawP = MathUtils.clamp((elapsed - st.delay) / duration, 0, 1);
         if (rawP < 1) {
           // Parametric GameCube wave: crisp easeOutBack lock-in + monotonic 180° flip + parabolic arc
-          const eased = easeOutBack(rawP, 1.08);
+          const eased = easeOutBack(rawP, targetHidden ? 0.5 : 1.08);
           const arc = Math.sin(rawP * Math.PI);
 
           st.x = MathUtils.lerp(st.startX, tgt.x, eased);
           st.y = MathUtils.lerp(st.startY, tgt.y, eased) + arc * 0.36;
           st.z = MathUtils.lerp(st.startZ, tgt.z, eased) + arc * 0.56;
-          st.scale = MathUtils.lerp(st.startScale, tgt.scale, Math.min(1, rawP * 1.35)) * (1 + arc * 0.14);
+
+          if (targetHidden) {
+            // Despawning cube flies into its merge partner and smoothly shrinks away to 0
+            const shrink = Math.max(0, 1 - MathUtils.clamp(rawP * 1.35, 0, 1));
+            st.scale = st.startScale * shrink * shrink;
+          } else if (st.wasHidden) {
+            // Spawning cube splits cleanly out of its parent cube and blooms to full target scale
+            const grow = MathUtils.clamp(rawP * 1.65, 0, 1);
+            st.scale = tgt.scale * (1 - Math.pow(1 - grow, 3)) * (1 + arc * 0.14);
+          } else {
+            st.scale = MathUtils.lerp(st.startScale, tgt.scale, Math.min(1, rawP * 1.35)) * (1 + arc * 0.14);
+          }
 
           // Monotonic 180-degree forward flip into target orientation (never flips backward!)
           const flip = eased * Math.PI;
@@ -637,13 +715,20 @@ function LivingCubeSwarm({
         } else {
           // Settled: smoothly track continuous per-object live animation
           const dampRate = 13;
-          st.x = MathUtils.damp(st.x, tgt.x, dampRate, delta);
-          st.y = MathUtils.damp(st.y, tgt.y, dampRate, delta);
-          st.z = MathUtils.damp(st.z, tgt.z, dampRate, delta);
-          st.rx = MathUtils.damp(st.rx, tgt.rx, dampRate, delta);
-          st.ry = MathUtils.damp(st.ry, tgt.ry, dampRate, delta);
-          st.rz = MathUtils.damp(st.rz, tgt.rz, dampRate, delta);
           st.scale = MathUtils.damp(st.scale, tgt.scale, dampRate, delta);
+          if (targetHidden && st.scale <= 0.012) {
+            st.x = tgt.x;
+            st.y = tgt.y;
+            st.z = tgt.z;
+            st.scale = 0;
+          } else {
+            st.x = MathUtils.damp(st.x, tgt.x, dampRate, delta);
+            st.y = MathUtils.damp(st.y, tgt.y, dampRate, delta);
+            st.z = MathUtils.damp(st.z, tgt.z, dampRate, delta);
+            st.rx = MathUtils.damp(st.rx, tgt.rx, dampRate, delta);
+            st.ry = MathUtils.damp(st.ry, tgt.ry, dampRate, delta);
+            st.rz = MathUtils.damp(st.rz, tgt.rz, dampRate, delta);
+          }
         }
       }
 
@@ -773,10 +858,10 @@ function LivingCubeSwarm({
         </>
       )}
 
-      {/* Single GPU-instanced swarm of 120 precision-milled optical crystal cubes */}
+      {/* Single GPU-instanced swarm pool of precision-milled optical crystal cubes */}
       <instancedMesh
         ref={meshRef}
-        args={[geometry, undefined, CUBE_COUNT]}
+        args={[geometry, undefined, SWARM_POOL_COUNT]}
         frustumCulled={false}
       >
         <meshPhysicalMaterial

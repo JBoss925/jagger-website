@@ -64,6 +64,8 @@ export const ACTIVE_CHAMPION_VARIANT: Partial<Record<FormationKind, string>> = {
 };
 
 export const CUBE_COUNT = 120;
+export const MINI_SCULPTURE_CUBES = 12;
+export const SWARM_POOL_COUNT = 240;
 
 export type CubeTarget = {
   x: number;
@@ -2065,7 +2067,10 @@ export function computeHeroFormation(
 }
 
 /**
- * Compute all 120 cube targets for the current state (Overview clusters OR Hero monument).
+ * Compute all swarm pool targets (up to SWARM_POOL_COUNT) for the current state:
+ * - Hero mode: 120 active cubes; surplus pool slots merge cleanly into active partners at scale 0.
+ * - Overview mode: EVERY item always receives a full MINI_SCULPTURE_CUBES (12) cubes so mini
+ *   sculptures never lose detail on crowded pages; surplus pool slots merge cleanly at scale 0.
  */
 export function computeAllCubeTargets(
   items: SpatialItem[],
@@ -2075,7 +2080,24 @@ export function computeAllCubeTargets(
   t: number,
   heroCenterX: number,
 ): CubeTarget[] {
-  const targets: CubeTarget[] = new Array(CUBE_COUNT);
+  const targets: CubeTarget[] = new Array(SWARM_POOL_COUNT);
+
+  const fillHiddenSurplus = (activeCount: number) => {
+    const safeActive = Math.max(1, activeCount);
+    for (let i = activeCount; i < SWARM_POOL_COUNT; i++) {
+      const partner = targets[i % safeActive];
+      targets[i] = {
+        x: partner.x,
+        y: partner.y,
+        z: partner.z,
+        rx: partner.rx,
+        ry: partner.ry,
+        rz: partner.rz,
+        scale: 0,
+        color: partner.color,
+      };
+    }
+  };
 
   if (selected) {
     for (let i = 0; i < CUBE_COUNT; i++) {
@@ -2088,6 +2110,7 @@ export function computeAllCubeTargets(
         -0.1,
       );
     }
+    fillHiddenSurplus(CUBE_COUNT);
     return targets;
   }
 
@@ -2106,27 +2129,28 @@ export function computeAllCubeTargets(
         color: i % 2 === 0 ? "#9678dc" : "#dcd0fc",
       };
     }
+    fillHiddenSurplus(CUBE_COUNT);
     return targets;
   }
 
   const itemCount = items.length;
-  const basePerItem = Math.floor(CUBE_COUNT / itemCount);
-  const remainder = CUBE_COUNT % itemCount;
+  const perItem = MINI_SCULPTURE_CUBES;
+  const maxItems = Math.floor(SWARM_POOL_COUNT / perItem);
+  const renderedItems = Math.min(itemCount, maxItems);
 
   let cursor = 0;
-  for (let itemIdx = 0; itemIdx < itemCount; itemIdx++) {
+  for (let itemIdx = 0; itemIdx < renderedItems; itemIdx++) {
     const item = items[itemIdx];
-    const sliceSize = basePerItem + (itemIdx < remainder ? 1 : 0);
     const [ax, ay, az] = getOverviewAnchor(section, itemIdx, itemCount);
     const isHovered = hoveredSlug === item.slug;
     const hoverLift = isHovered ? 0.16 : 0;
 
-    for (let localIdx = 0; localIdx < sliceSize; localIdx++) {
+    for (let localIdx = 0; localIdx < perItem; localIdx++) {
       const m = computeMiniFormation(
         item.formation,
         Boolean(item.isLibraryVolume),
         localIdx,
-        sliceSize,
+        perItem,
         t + itemIdx * 0.35,
         isHovered,
         item.palette,
@@ -2144,5 +2168,6 @@ export function computeAllCubeTargets(
     }
   }
 
+  fillHiddenSurplus(cursor);
   return targets;
 }

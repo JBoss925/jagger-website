@@ -735,17 +735,17 @@ export const VARIANTS_RISK: Record<string, VariantEvaluator> = {
       const k = ((localIdx % 12) + 12) % 12;
       const rotY = -0.26 + Math.sin(t * 0.45) * 0.22;
       const pts: Array<[number, number, number, number, string]> = [
-        // Monitor frame (6)
-        [-0.34, 0.24, 0, 0.9, INDIGO], [0, 0.24, 0, 0.9, INDIGO], [0.34, 0.24, 0, 0.9, INDIGO],
-        [-0.34, -0.10, 0, 0.9, NAVY], [0, -0.10, 0, 0.9, NAVY], [0.34, -0.10, 0, 0.9, NAVY],
+        // Tight cohesive monitor bezel frame (6)
+        [-0.21, 0.22, -0.02, 1.02, INDIGO], [0, 0.22, -0.02, 1.02, INDIGO], [0.21, 0.22, -0.02, 1.02, INDIGO],
+        [-0.21, -0.10, -0.02, 1.02, NAVY], [0, -0.10, -0.02, 1.02, NAVY], [0.21, -0.10, -0.02, 1.02, NAVY],
         // Stand (2)
-        [0, -0.28, 0, 0.75, SILVER],
-        [0, -0.40, 0.05, 0.95, INDIGO],
+        [0, -0.24, -0.02, 0.78, SILVER],
+        [0, -0.36, 0.03, 1.02, INDIGO],
         // Screen candles + breakout tip (4)
-        [-0.22, 0.06, 0.12, 0.82, EMERALD],
-        [0.0, 0.08, 0.12, 0.82, RUBY],
-        [0.22, 0.12, 0.12, 0.92, EMERALD_BRIGHT],
-        [0.42, 0.38, 0.16, 0.82, GOLD],
+        [-0.17, 0.04, 0.08, 0.88, EMERALD],
+        [0.0, 0.06, 0.08, 0.88, RUBY],
+        [0.17, 0.10, 0.08, 0.94, EMERALD_BRIGHT],
+        [0.34, 0.34, 0.12, 0.86, GOLD],
       ];
       const [px, py, pz, sm, col] = pts[k];
       const [dx, dy, dz] = rotateYX(px * boost, py * boost, pz * boost, rotY, 0.16);
