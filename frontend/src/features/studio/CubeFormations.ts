@@ -76,6 +76,7 @@ export type CubeTarget = {
   rz: number;
   scale: number;
   color: string;
+  mergeTargetIdx?: number;
 };
 
 // Exact 56 unique edge+corner lattice points of a 6x6x6 hollow cube (zero duplicate corners)
@@ -2085,7 +2086,8 @@ export function computeAllCubeTargets(
   const fillHiddenSurplus = (activeCount: number) => {
     const safeActive = Math.max(1, activeCount);
     for (let i = activeCount; i < SWARM_POOL_COUNT; i++) {
-      const partner = targets[i % safeActive];
+      const partnerIdx = i % safeActive;
+      const partner = targets[partnerIdx];
       targets[i] = {
         x: partner.x,
         y: partner.y,
@@ -2095,6 +2097,7 @@ export function computeAllCubeTargets(
         rz: partner.rz,
         scale: 0,
         color: partner.color,
+        mergeTargetIdx: partnerIdx,
       };
     }
   };
