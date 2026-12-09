@@ -15,12 +15,21 @@ export default function LibraryPage() {
     window.scrollTo(0, 0);
   }, []);
   const shown = projects.filter((p) => {
-    const hasPaper = libraryCatalog.some((paper) => paper.slug === p.slug);
+    const paper = libraryCatalog.find((entry) => entry.slug === p.slug);
+    const hasPaper = Boolean(paper);
+    const hasDocs = Boolean(paper?.docsHref);
     const hasDemo = p.links.some(
       (l) => !/source|paper|reference/i.test(l.label),
     );
+    const matchesFilter =
+      filter === "All work" ||
+      (filter === "Demos"
+        ? hasDemo
+        : filter === "Documentation"
+          ? hasDocs
+          : hasPaper);
     return (
-      (filter === "All work" || (filter === "Demos" ? hasDemo : hasPaper)) &&
+      matchesFilter &&
       `${p.title} ${clean(p.description)} ${p.stack.join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase())
@@ -90,9 +99,11 @@ export default function LibraryPage() {
                       <a href={papersUrl(`/${p.slug}`)}>
                         Read paper <span>↗</span>
                       </a>
-                      <a href={docsUrl(`/${p.slug}`)}>
-                        Documentation <span>↗</span>
-                      </a>
+                      {paper.docsHref && (
+                        <a href={docsUrl(`/${p.slug}`)}>
+                          Documentation <span>↗</span>
+                        </a>
+                      )}
                     </>
                   )}
                   {p.slug === "portfolio-site" ? (

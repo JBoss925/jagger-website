@@ -40,6 +40,8 @@ const intervalOptions = [
 
 const projectCodes: Record<string, string> = {
   ojaml: "OJML",
+  "boss-rush": "BOSS",
+  pipsnet: "PIPS",
   risk: "RISK",
   hearth: "HRTH",
   jaggerscript: "JSGR",

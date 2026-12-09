@@ -5,6 +5,8 @@ import type { ExperienceEntry, ProjectEntry } from "../../shared/types/content";
 
 const projectMeta: Record<string, { type: string; language: string; status: string; ext: string }> = {
   ojaml: { type: "compiler", language: "TypeScript", status: "active", ext: "ml" },
+  "boss-rush": { type: "co-op roguelike", language: "GDScript / Godot 4.5", status: "active", ext: "gd" },
+  pipsnet: { type: "neural solver", language: "TypeScript / GNN", status: "active", ext: "ts" },
   risk: { type: "quant terminal", language: "AssemblyScript / WASM", status: "active", ext: "wasm" },
   hearth: { type: "audio DSP", language: "GenExpr", status: "released", ext: "gen" },
   jaggerscript: { type: "language", language: "TypeScript", status: "stable", ext: "ts" },

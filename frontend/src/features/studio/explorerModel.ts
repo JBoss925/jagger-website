@@ -1,3 +1,4 @@
+import { libraryCatalog } from "@jagger-ui/content/libraryCatalog";
 import { SITE_URLS, docsUrl, papersUrl } from "@jagger-ui/urls";
 import type { ProjectEntry } from "../../types/content";
 import { clean, projects, views } from "./content";
@@ -30,11 +31,13 @@ const projectCategories: Record<string, ProjectCategory> = {
   ojaml: "languages",
   jaggerscript: "languages",
   chains: "languages",
+  pipsnet: "systems",
   "aixc-compressor": "systems",
   risk: "systems",
   rengine: "systems",
   "tsxlight-renderer": "systems",
   hearth: "systems",
+  "boss-rush": "play",
   "genetic-ts": "play",
   "jagger-games": "play",
   "random-arena": "play",
@@ -77,7 +80,7 @@ const browserRoutes = new Set([
   "/genetic-ts",
   "/rengine",
 ]);
-const browserAction = /^Open (?:Editor|Demo|Games|App|Arena)$/i;
+const browserAction = /^Open (?:Editor|Demo|Games|App|Arena|Wiki)$/i;
 
 /** Return only an interactive browser destination, never a paper or download. */
 export function getDemoHref(project: ProjectEntry): string | undefined {
@@ -109,10 +112,19 @@ export function getProjectResources(project: ProjectEntry): ProjectResource[] {
     resources.push({ kind: "demo", label: action.label, href: demoHref });
   }
   if (paperSlugs.has(project.slug)) {
-    resources.push(
-      { kind: "paper", label: "Read paper", href: papersUrl(`/${project.slug}`) },
-      { kind: "docs", label: "Documentation", href: docsUrl(`/${project.slug}`) },
-    );
+    const libraryEntry = libraryCatalog.find((e) => e.slug === project.slug);
+    resources.push({
+      kind: "paper",
+      label: "Read paper",
+      href: papersUrl(`/${project.slug}`),
+    });
+    if (libraryEntry?.docsHref) {
+      resources.push({
+        kind: "docs",
+        label: "Documentation",
+        href: docsUrl(`/${project.slug}`),
+      });
+    }
   }
   for (const link of project.links) {
     if (link.href === demoHref || extractPaperSlug(link.href) !== null) continue;

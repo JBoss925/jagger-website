@@ -27,8 +27,10 @@ export type SectionId =
   | "about";
 
 export type FormationKind =
-  // 14 bespoke content-driven project formations
+  // 16 bespoke content-driven project formations
   | "ojaml-compiler"
+  | "boss-rush-arena"
+  | "pipsnet-gnn"
   | "risk-terminal"
   | "liveboard-canvas"
   | "hearth-tube"
@@ -195,6 +197,10 @@ export const EMBEDDABLE_DEMOS = new Set([
   `${SITE_URLS.games}/`,
   SITE_URLS.risk,
   `${SITE_URLS.risk}/`,
+  SITE_URLS.pipsnet,
+  `${SITE_URLS.pipsnet}/`,
+  SITE_URLS.bossrushWiki,
+  `${SITE_URLS.bossrushWiki}/`,
   SITE_URLS.arena,
   `${SITE_URLS.arena}/`,
   SITE_URLS.jetstream,
@@ -210,6 +216,8 @@ export function isEmbeddableDemo(href: string | undefined): boolean {
 
 const PROJECT_FORMATION: Record<string, FormationKind> = {
   ojaml: "ojaml-compiler",
+  "boss-rush": "boss-rush-arena",
+  pipsnet: "pipsnet-gnn",
   risk: "risk-terminal",
   liveboard: "liveboard-canvas",
   hearth: "hearth-tube",
@@ -246,6 +254,18 @@ const PASTEL_PALETTES: Record<string, PaletteSpec> = {
     deep: "#5b3ab5",
     light: "#dcd0fc",
     glow: "#a887f7",
+  },
+  "boss-rush": {
+    primary: "#d96b38",
+    deep: "#9c331c",
+    light: "#fce0cf",
+    glow: "#f5945c",
+  },
+  pipsnet: {
+    primary: "#5b4fd6",
+    deep: "#3d31a8",
+    light: "#ddd9fc",
+    glow: "#8278f0",
   },
   risk: {
     primary: "#22b88c",
@@ -359,11 +379,19 @@ export function getItemsForSection(
   if (section === "projects") {
     const filtered = filterProjects(query, category);
     return filtered.map((project) => {
-      const hasDemo = Boolean(getDemoHref(project));
-      const hasPaper = libraryCatalog.some((p) => p.slug === project.slug);
+      const demoHref = getDemoHref(project);
+      const hasDemo = Boolean(demoHref);
+      const demoLink = demoHref
+        ? project.links.find((l) => l.href === demoHref)
+        : undefined;
+      const paper = libraryCatalog.find((p) => p.slug === project.slug);
       const badges: string[] = [];
-      if (hasDemo) badges.push("Live Demo");
-      if (hasPaper) badges.push("Paper + Docs");
+      if (hasDemo) {
+        badges.push(
+          demoLink && /wiki/i.test(demoLink.label) ? "Live Wiki" : "Live Demo",
+        );
+      }
+      if (paper) badges.push(paper.docsHref ? "Paper + Docs" : "Paper");
       return {
         uid: `projects:${project.slug}`,
         slug: project.slug,
@@ -454,6 +482,7 @@ export function getItemsForSection(
       .map((project) => {
         const paper = libraryCatalog.find((p) => p.slug === project.slug);
         if (!paper) return null;
+        const hasDocs = Boolean(paper.docsHref);
         return {
           uid: `library:${project.slug}`,
           slug: project.slug,
@@ -461,11 +490,11 @@ export function getItemsForSection(
           title: displayProjectTitle(project),
           shortLabel: displayProjectTitle(project),
           subtitle: paper.subtitle,
-          eyebrow: `PAPER + DOCS · ${paper.categories[0]?.toUpperCase() ?? "SYSTEMS"}`,
+          eyebrow: `${hasDocs ? "PAPER + DOCS" : "PAPER"} · ${paper.categories[0]?.toUpperCase() ?? "SYSTEMS"}`,
           // Each library volume shares the exact same signature sculpture as its Project / Demo!
           formation: PROJECT_FORMATION[project.slug] ?? "rengine-scenegraph",
           palette: PASTEL_PALETTES[project.slug] ?? PASTEL_PALETTES.ojaml,
-          badges: ["Paper", "Docs"],
+          badges: hasDocs ? ["Paper", "Docs"] : ["Paper"],
           payload: {
             kind: "library" as const,
             project,

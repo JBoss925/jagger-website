@@ -1,5 +1,6 @@
 import headshotImage from "../../frontend/src/assets/headshot.jpg";
 import arenaPreview from "../../frontend/src/assets/arena-preview.jpg";
+import bossRushPreview from "../../frontend/src/assets/boss-rush-preview.jpg";
 import cornellDtiLogo from "../../frontend/src/assets/company-logos/cornell-dti.svg";
 import cornellUniversityLogo from "../../frontend/src/assets/company-logos/cornell-university.svg";
 import h2Logo from "../../frontend/src/assets/company-logos/H2.png";
@@ -17,6 +18,7 @@ import jetstreamPreview from "../../frontend/src/assets/jetstream-preview.jpg";
 import liveboardPreview from "../../frontend/src/assets/liveboard-canvas-editor.jpg";
 import monadPreview from "../../frontend/src/assets/monad-preview.jpg";
 import ojamlPreview from "../../frontend/src/assets/ojaml-preview.jpg";
+import pipsnetPreview from "../../frontend/src/assets/pipsnet-preview.jpg";
 import portfolioPreview from "../../frontend/src/assets/portfolio-preview.jpg";
 import renginePreview from "../../frontend/src/assets/rengine-preview.jpg";
 import riskPreview from "../../frontend/src/assets/risk-preview.jpg";
@@ -70,6 +72,8 @@ const PAPERS_URL = _siteUrl("VITE_PAPERS_URL", 5176, "https://papers.jaggerbrula
 const ARENA_URL = _siteUrl("VITE_ARENA_URL", 5177, "https://arena.jaggerbrulato.com");
 const JETSTREAM_URL = _siteUrl("VITE_JETSTREAM_URL", 5178, "https://jetstream.jaggerbrulato.com");
 const RISK_URL = _siteUrl("VITE_RISK_URL", 5180, "https://risk.jaggerbrulato.com");
+const PIPSNET_URL = _siteUrl("VITE_PIPSNET_URL", 5186, "https://pipsnet.jaggerbrulato.com");
+const BOSSRUSH_WIKI_URL = _siteUrl("VITE_BOSSRUSH_WIKI_URL", 5187, "https://bossrush-wiki.jaggerbrulato.com");
 const EDITOR_URL = _siteUrl("VITE_EDITOR_URL", 5182, "https://editor.jaggerbrulato.com");
 const DESIGN_URL = _siteUrl("VITE_DESIGN_URL", 5183, "https://design.jaggerbrulato.com");
 const FINANCE_URL = _siteUrl("VITE_FINANCE_URL", 5184, "https://finance.jaggerbrulato.com");
@@ -118,9 +122,9 @@ export const profileContent: ProfileContent = {
       headlineTop: "What I build",
       headlineAccent: "outside of work.",
       description:
-        "Compilers, runtimes, audio plugins, physics sims, and daily games I wrote because I wanted to understand how they really work.",
+        "Compilers, runtimes, neural solvers, cooperative games, audio plugins, and physics sims I wrote because I wanted to understand how they really work.",
       mobileDescription:
-        "Compilers, runtimes, audio plugins, physics sims, and daily games — with live demos and writeups."
+        "Compilers, neural solvers, cooperative games, audio plugins, and physics sims — with live demos and papers."
     },
     {
       id: "demos",
@@ -128,9 +132,9 @@ export const profileContent: ProfileContent = {
       headlineTop: "Don’t take my word",
       headlineAccent: "— run them here.",
       description:
-        "Playgrounds for my languages, a physics evolution sim, a rendering engine, and six daily games you can try right in the browser.",
+        "Language playgrounds, a browser neural solver, an interactive game wiki, a quant terminal, a physics sim, a renderer, and daily games you can explore right here.",
       mobileDescription:
-        "Language playgrounds, a physics sim, a rendering engine, and six games you can try right here."
+        "Language playgrounds, a neural solver, a game wiki, a quant terminal, and daily games right in the browser."
     },
     {
       id: "library",
@@ -846,6 +850,66 @@ export const profileContent: ProfileContent = {
         { label: "Open Editor", href: "/ojaml" },
         { label: "Open Paper", href: `${PAPERS_URL}/ojaml` },
         { label: "Source", href: "https://github.com/JBoss925/OJaml" }
+      ]
+    },
+    {
+      slug: "boss-rush",
+      title: "Boss Rush",
+      description:
+        "A 1–4 player cooperative bullet-hell roguelike in Godot 4.5 featuring **rotatable 2.5D arenas, 19 playable classes, 56 procedural dungeons, 65 multi-phase bosses, 809 items, player-hosted ENet co-op, and an auto-synced 1,145-page encyclopedia**.",
+      impact:
+        "Separates a SceneTree-free 60 Hz simulation addon (95K+ LOC of typed GDScript) from an O(N) 512-bin 360° depth-sorted 2.5D renderer. Runs >1,200 live pooled projectiles in 3.65 ms p50, packs 30 Hz 4-player ENet snapshots strictly under 1,200 B MTU, enforces single-owner loot ledgers and atomic SHA-256 A/B saves, and verifies 10,812+ assertions across 18 headless and multi-process Vulkan harnesses.",
+      stack: [
+        "Godot 4.5",
+        "GDScript",
+        "ENet P2P",
+        "2.5D Rendering",
+        "Bullet-Hell",
+        "Spatial Hashing",
+        "Procedural Generation",
+        "Deterministic RNG",
+        "State Synchronization",
+        "VitePress",
+        "Vue 3",
+        "Python",
+        "Vulkan",
+        "PCM Audio Calibration",
+        "Atomic Persistence"
+      ],
+      image: bossRushPreview,
+      links: [
+        { label: "Open Wiki", href: `${BOSSRUSH_WIKI_URL}/` },
+        { label: "Open Paper", href: `${PAPERS_URL}/boss-rush` },
+        { label: "Source", href: "https://github.com/JBoss925/BossRush" }
+      ]
+    },
+    {
+      slug: "pipsnet",
+      title: "PipsNet",
+      description:
+        "A browser-native neuro-symbolic solver and live training lab for NYT Pips built around a **zero-dependency 15.4K-parameter recurrent Graph Neural Network (~30 KB int16), live Neural Vision belief overlays, head-to-head solver races, and configurable 4.6K–55.9K model training in a Web Worker**.",
+      impact:
+        "Implemented from scratch in pure TypeScript over Float32Array buffers with hand-derived analytical BPTT verified by finite differences, decoupled AdamW, solution-first procedural data generation, and exact checkerboard-parity pruning. Cuts average backtracks by 16.6× and search steps by 8.2× on unseen hard puzzles against a classical baseline sharing the exact same symbolic filter.",
+      stack: [
+        "TypeScript",
+        "React",
+        "Vite",
+        "Graph Neural Networks",
+        "Neuro-Symbolic AI",
+        "Backpropagation (BPTT)",
+        "AdamW",
+        "Web Workers",
+        "Float32Array",
+        "Int16 Quantization",
+        "Constraint Satisfaction",
+        "Procedural Data",
+        "Zero ML dependencies"
+      ],
+      image: pipsnetPreview,
+      links: [
+        { label: "Open App", href: `${PIPSNET_URL}/` },
+        { label: "Open Paper", href: `${PAPERS_URL}/pipsnet` },
+        { label: "Source", href: "https://github.com/JBoss925/PipsNet" }
       ]
     },
     {

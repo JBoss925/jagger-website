@@ -17,7 +17,7 @@ const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 describe("spatial explorer content model", () => {
   it("keeps the complete shared inventory and assigns each project one usable category", () => {
     expect(filterProjects("", "all")).toEqual(projects);
-    expect(projects).toHaveLength(14);
+    expect(projects).toHaveLength(16);
     const categorized = categories
       .filter((item) => item.id !== "all")
       .flatMap((category) => filterProjects("", category.id));
@@ -27,6 +27,8 @@ describe("spatial explorer content model", () => {
     expect(categorized).toHaveLength(projects.length);
     expect(categoryFor(project("hearth"))).toBe("systems");
     expect(categoryFor(project("risk"))).toBe("systems");
+    expect(categoryFor(project("pipsnet"))).toBe("systems");
+    expect(categoryFor(project("boss-rush"))).toBe("play");
     expect(categoryFor(project("genetic-ts"))).toBe("play");
   });
 
@@ -44,9 +46,11 @@ describe("spatial explorer content model", () => {
     expect(filterProjects("unfindable-92731", "all")).toEqual([]);
   });
 
-  it("offers browser destinations and embeds Arena, JetStream, Risk, and Games in-app", () => {
+  it("offers browser destinations and embeds Arena, JetStream, Risk, PipsNet, Boss Rush Wiki, and Games in-app", () => {
     for (const [slug, href] of Object.entries({
       ojaml: "/ojaml",
+      "boss-rush": "https://bossrush-wiki.jaggerbrulato.com/",
+      pipsnet: "https://pipsnet.jaggerbrulato.com/",
       risk: "https://risk.jaggerbrulato.com/",
       jaggerscript: "/jaggerscript",
       "genetic-ts": "/genetic-ts",
@@ -79,30 +83,36 @@ describe("spatial explorer content model", () => {
     expect(getDemoHref(misleading)).toBeUndefined();
   });
 
-  it("pairs all eight real papers with documentation on their dedicated subdomains", () => {
-    const paperSlugs = new Set(libraryCatalog.map((paper) => paper.slug));
+  it("pairs real papers with documentation only where docs exist", () => {
+    const libraryBySlug = new Map(
+      libraryCatalog.map((paper) => [paper.slug, paper]),
+    );
     for (const item of projects) {
       const resources = getProjectResources(item);
+      const entry = libraryBySlug.get(item.slug);
+      const expected = entry
+        ? [
+            {
+              kind: "paper",
+              label: "Read paper",
+              href: papersUrl(`/${item.slug}`),
+            },
+            ...(entry.docsHref
+              ? [
+                  {
+                    kind: "docs",
+                    label: "Documentation",
+                    href: docsUrl(`/${item.slug}`),
+                  },
+                ]
+              : []),
+          ]
+        : [];
       expect(
         resources.filter(
           (resource) => resource.kind === "paper" || resource.kind === "docs",
         ),
-      ).toEqual(
-        paperSlugs.has(item.slug)
-          ? [
-              {
-                kind: "paper",
-                label: "Read paper",
-                href: papersUrl(`/${item.slug}`),
-              },
-              {
-                kind: "docs",
-                label: "Documentation",
-                href: docsUrl(`/${item.slug}`),
-              },
-            ]
-          : [],
-      );
+      ).toEqual(expected);
       expect(new Set(resources.map((resource) => resource.href)).size).toBe(
         resources.length,
       );

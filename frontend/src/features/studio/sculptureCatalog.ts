@@ -21,6 +21,8 @@ import { VARIANTS_SEASON3_C } from "./sculptureVariantsSeason3C";
 import { VARIANTS_ABOUT_UNIQUE } from "./sculptureVariantsAboutUnique";
 import { VARIANTS_RISK } from "./sculptureVariantsRisk";
 import { VARIANTS_H2 } from "./sculptureVariantsH2";
+import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
+import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 import { PAST_VARIANTS } from "./sculpturePastVariants";
 
 export type ExhibitEra =
@@ -79,6 +81,8 @@ const ALL_VARIANT_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_ABOUT_UNIQUE,
   ...VARIANTS_RISK,
   ...VARIANTS_H2,
+  ...VARIANTS_BOSS_RUSH,
+  ...VARIANTS_PIPSNET,
   ...PAST_VARIANTS,
 };
 
@@ -871,8 +875,90 @@ const RAW_GROUPS: RawGroupSpec[] = [
   },
 
   // ==========================================================================
-  // PROJECTS (14 projects)
+  // PROJECTS (16 projects)
   // ==========================================================================
+  {
+    id: "proj-boss-rush",
+    title: "Boss Rush",
+    subtitle: "1–4 Player 2.5D Cooperative Bullet-Hell Roguelike",
+    sectionLabel: "Projects",
+    formation: "boss-rush-arena",
+    itemSlug: "boss-rush",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "boss-rush-astral-ring",
+        name: "The Astral Crown: Lava Ring Arena, Winged Boss, Bullet-Hell Spirals & Phalanx Barrier",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Winged crowned celestial boss firing swirling gold and cyan bullet-hell spirals inside a glowing molten lava ring while a hero shelters behind a cyan energy barrier",
+        councilScore: "9.4/10 Read · 9.2/10 Craft",
+        notes: "Directly inspired by Finale 3/3 (The Astral Crown): glowing molten lava ring perimeter, flapping celestial boss wings under a ruby-studded crown, 4 breathing bullet-hell spirals, and a strafing hero with Phalanx's cyan energy barrier.",
+        variantKey: "boss-rush-astral-ring",
+      },
+      {
+        id: "boss-rush-crossed-blades",
+        name: "Crossed Pixel Greatswords + Armored Boss Shield Crest & Bullet Ring",
+        era: "Contender A",
+        blindGuess: "Crossed fantasy greatswords behind a golden-trimmed obsidian boss shield surrounded by orbiting glowing projectiles",
+        councilScore: "8.8/10 Read · 8.6/10 Craft",
+        notes: "Twin diagonal steel greatswords with golden crossguards framed behind an obsidian boss crest and an orbiting lava/cyan bullet ring.",
+        variantKey: "boss-rush-crossed-blades",
+      },
+      {
+        id: "boss-rush-white-bag",
+        name: "Legendary White UT Loot Bag + Swirling Cyan Dungeon Exit Portal",
+        era: "Contender B",
+        blindGuess: "Plump white treasure pouch tied with a cyan ribbon next to a swirling blue stone dungeon portal",
+        councilScore: "8.6/10 Read · 8.5/10 Craft",
+        notes: "Iconic White-Bag UT drop celebration: snow-white loot pouch with cyan ribbon and star sparkles beside a spinning stone exit portal.",
+        variantKey: "boss-rush-white-bag",
+      },
+    ],
+  },
+  {
+    id: "proj-pipsnet",
+    title: "PipsNet",
+    subtitle: "15.4K-Param Constraint-Graph Neural Solver for NYT Pips",
+    sectionLabel: "Projects",
+    formation: "pipsnet-gnn",
+    itemSlug: "pipsnet",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "pipsnet-domino-gnn",
+        name: "3D Ivory Double-6 Domino [5|6] + Pastel Region Brackets & Purple Neural Vision Graph",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Large 3D ivory domino tile framed by pastel region brackets with a glowing purple graph neural network pulsing in front of it",
+        councilScore: "9.5/10 Read · 9.3/10 Craft",
+        notes: "Instant double-read of Dominoes + Graph Neural Network: crisp ivory [5|6] tile with PipsNet indigo divider, four pastel NYT region corner brackets, and a live 8-node message-passing graph pulsing across edges.",
+        variantKey: "pipsnet-domino-gnn",
+      },
+      {
+        id: "pipsnet-colored-board",
+        name: "6-Color Polyomino Pips Board + Animated Dominoes & Neural Edge Bars",
+        era: "Contender A",
+        blindGuess: "Isometric colorful polyomino puzzle grid with two ivory domino tiles hovering into place over glowing purple edge indicators",
+        councilScore: "8.9/10 Read · 8.8/10 Craft",
+        notes: "Tilted 6-color polyomino Pips board with two ivory dominoes smoothly dropping into cells while purple edge-pairing probability bars pulse across boundaries.",
+        variantKey: "pipsnet-colored-board",
+      },
+      {
+        id: "pipsnet-message-network",
+        name: "4-Step Recurrent Message-Passing Lattice Around Domino Core",
+        era: "Contender B",
+        blindGuess: "Central vertical domino surrounded by four concentric glowing indigo and cyan neural message-passing rings",
+        councilScore: "8.3/10 Read · 8.5/10 Craft",
+        notes: "Visualizes PipsNet's 4 weight-tied recurrent message-passing iterations radiating outward from a central domino core.",
+        variantKey: "pipsnet-message-network",
+      },
+    ],
+  },
   {
     id: "proj-risk",
     title: "Risk",

@@ -30,9 +30,15 @@ describe("Unified library", () => {
       expect(
         document.querySelector(`a[href="${papersUrl(`/${paper.slug}`)}"]`),
       ).toBeInTheDocument();
-      expect(
-        document.querySelector(`a[href="${docsUrl(`/${paper.slug}`)}"]`),
-      ).toBeInTheDocument();
+      if (paper.docsHref) {
+        expect(
+          document.querySelector(`a[href="${docsUrl(`/${paper.slug}`)}"]`),
+        ).toBeInTheDocument();
+      } else {
+        expect(
+          document.querySelector(`a[href="${docsUrl(`/${paper.slug}`)}"]`),
+        ).not.toBeInTheDocument();
+      }
     }
     for (const path of [
       "/ojaml",
@@ -54,7 +60,7 @@ describe("Unified library", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Papers", exact: true }),
     );
-    expect(document.querySelectorAll(".library-grid article")).toHaveLength(8);
+    expect(document.querySelectorAll(".library-grid article")).toHaveLength(10);
     fireEvent.click(
       screen.getByRole("button", { name: "Documentation", exact: true }),
     );
@@ -71,6 +77,6 @@ describe("Unified library", () => {
     setup("/library?type=Papers&q=unfindable");
     expect(screen.getByText("No projects found.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Clear filters/ }));
-    expect(document.querySelectorAll(".library-grid article")).toHaveLength(14);
+    expect(document.querySelectorAll(".library-grid article")).toHaveLength(16);
   });
 });

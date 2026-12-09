@@ -170,7 +170,13 @@ export default function DetailSheet({
   const paper = project
     ? libraryCatalog.find((p) => p.slug === project.slug) ?? null
     : null;
+  const hasDocs = Boolean(paper?.docsHref);
   const demoHref = project ? getDemoHref(project) : undefined;
+  const demoLink =
+    project && demoHref
+      ? project.links.find((l) => l.href === demoHref)
+      : undefined;
+  const isWikiDemo = Boolean(demoLink && /wiki/i.test(demoLink.label));
   const isInternalDemo = isEmbeddableDemo(demoHref);
 
   const defaultTab: SheetTab =
@@ -186,9 +192,21 @@ export default function DetailSheet({
     ? [
         { id: "overview", label: "Overview" },
         ...(demoHref
-          ? [{ id: "demo" as const, label: isMobile ? "Demo" : "Live Demo" }]
+          ? [
+              {
+                id: "demo" as const,
+                label: isWikiDemo ? "Wiki" : isMobile ? "Demo" : "Live Demo",
+              },
+            ]
           : []),
-        ...(paper ? [{ id: "writing" as const, label: "Paper & Docs" }] : []),
+        ...(paper
+          ? [
+              {
+                id: "writing" as const,
+                label: hasDocs ? "Paper & Docs" : "Paper",
+              },
+            ]
+          : []),
       ]
     : [];
 
@@ -298,7 +316,7 @@ export default function DetailSheet({
       ? activeViewHref
       : activeTab === "demo" && demoHref
         ? demoHref
-        : inlineReader === "docs" && paper
+        : inlineReader === "docs" && paper && hasDocs
           ? docsUrl(`/${paper.slug}`)
           : paper
             ? papersUrl(`/${paper.slug}`)
@@ -306,9 +324,9 @@ export default function DetailSheet({
     const iframeTitle = activeViewMeta
       ? `${activeViewMeta.title} portfolio view`
       : activeTab === "demo" && project
-        ? `${project.title} live demo`
+        ? `${project.title} ${isWikiDemo ? "wiki" : "live demo"}`
         : project
-          ? `${project.title} ${inlineReader === "docs" ? "documentation" : "paper"}`
+          ? `${project.title} ${inlineReader === "docs" && hasDocs ? "documentation" : "paper"}`
           : `${item.title} preview`;
 
     return (
@@ -346,7 +364,7 @@ export default function DetailSheet({
                 ))}
               </div>
             )}
-            {!activeViewMeta && activeTab === "writing" && paper && (
+            {!activeViewMeta && activeTab === "writing" && paper && hasDocs && (
               <div className="theater-mode-switch" role="group" aria-label="Switch reading mode">
                 <button
                   type="button"
@@ -555,7 +573,10 @@ export default function DetailSheet({
                       className="sheet-btn sheet-btn--primary"
                       onClick={launchDemo}
                     >
-                      Launch interactive demo <span aria-hidden="true">▶</span>
+                      {isWikiDemo
+                        ? "Launch interactive wiki"
+                        : "Launch interactive demo"}{" "}
+                      <span aria-hidden="true">▶</span>
                     </button>
                   )}
                   {!isInternalDemo && demoHref && (
@@ -565,7 +586,8 @@ export default function DetailSheet({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Open live app <span aria-hidden="true">↗</span>
+                      {isWikiDemo ? "Open wiki" : "Open live app"}{" "}
+                      <span aria-hidden="true">↗</span>
                     </a>
                   )}
                   {paper && (
@@ -583,7 +605,7 @@ export default function DetailSheet({
                       Read paper <span aria-hidden="true">↗</span>
                     </button>
                   )}
-                  {paper && (
+                  {paper && hasDocs && (
                     <button
                       type="button"
                       className="sheet-btn"
@@ -713,7 +735,8 @@ export default function DetailSheet({
                               soundEngine.playClose();
                             }}
                           >
-                            Stop demo <span aria-hidden="true">□</span>
+                            {isWikiDemo ? "Stop wiki" : "Stop demo"}{" "}
+                            <span aria-hidden="true">□</span>
                           </button>
                           <a
                             className="sheet-btn"
@@ -746,7 +769,9 @@ export default function DetailSheet({
                           {project.image && <img src={project.image} alt="" />}
                           <span className="sheet-launch-card__cta">
                             <span className="sheet-launch-card__play">▶</span>
-                            Launch {displayProjectTitle(project)} here
+                            {isWikiDemo
+                              ? `Launch ${displayProjectTitle(project)} Wiki here`
+                              : `Launch ${displayProjectTitle(project)} here`}
                           </span>
                         </button>
                         <div className="sheet-actions sheet-actions--compact">
@@ -826,17 +851,19 @@ export default function DetailSheet({
                   >
                     {inlineReader === "paper" ? "Close paper" : "Read paper here"}
                   </button>
-                  <button
-                    type="button"
-                    className={`sheet-btn ${inlineReader === "docs" ? "sheet-btn--primary" : ""}`}
-                    onClick={() => openReader("docs")}
-                  >
-                    {inlineReader === "docs" ? "Close docs" : "Browse docs"}
-                  </button>
+                  {hasDocs && (
+                    <button
+                      type="button"
+                      className={`sheet-btn ${inlineReader === "docs" ? "sheet-btn--primary" : ""}`}
+                      onClick={() => openReader("docs")}
+                    >
+                      {inlineReader === "docs" ? "Close docs" : "Browse docs"}
+                    </button>
+                  )}
                   <a
                     className="sheet-ghost-link"
                     href={
-                      inlineReader === "docs"
+                      inlineReader === "docs" && hasDocs
                         ? docsUrl(`/${paper.slug}`)
                         : papersUrl(`/${paper.slug}`)
                     }
@@ -878,9 +905,11 @@ export default function DetailSheet({
                       <a href={papersUrl(`/${paper.slug}`)} target="_blank" rel="noreferrer">
                         Standalone paper ↗
                       </a>
-                      <a href={docsUrl(`/${paper.slug}`)} target="_blank" rel="noreferrer">
-                        Standalone docs ↗
-                      </a>
+                      {hasDocs && (
+                        <a href={docsUrl(`/${paper.slug}`)} target="_blank" rel="noreferrer">
+                          Standalone docs ↗
+                        </a>
+                      )}
                     </div>
                   </>
                 )}

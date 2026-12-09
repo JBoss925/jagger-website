@@ -5,6 +5,10 @@ export const clean = (text: string) => text.replace(/\*\*/g, "");
 export const summaries: Record<string, string> = {
   ojaml:
     "An ML-family language. From source code to WebAssembly, in your browser.",
+  "boss-rush":
+    "A 1–4 player rotatable 2.5D cooperative bullet-hell roguelike in Godot 4.5 with an auto-synced 1,145-page wiki.",
+  pipsnet:
+    "A 15.4K-param recurrent Graph Neural Network solver and live in-browser trainer for NYT Pips.",
   risk:
     "A browser-native quant terminal. 62 WebAssembly indicators, 24 strategies, backtesting, and paper trading.",
   jaggerscript:

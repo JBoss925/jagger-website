@@ -10,6 +10,8 @@ import { VARIANTS_SEASON3_C } from "./sculptureVariantsSeason3C";
 import { VARIANTS_ABOUT_UNIQUE } from "./sculptureVariantsAboutUnique";
 import { VARIANTS_RISK } from "./sculptureVariantsRisk";
 import { VARIANTS_H2 } from "./sculptureVariantsH2";
+import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
+import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 
 const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_PART_A,
@@ -23,15 +25,19 @@ const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_ABOUT_UNIQUE,
   ...VARIANTS_RISK,
   ...VARIANTS_H2,
+  ...VARIANTS_BOSS_RUSH,
+  ...VARIANTS_PIPSNET,
 };
 
 /**
  * Active Live Sculptures (Season 3 — honoring all user preferences & locked favorites,
- * Lowe's 3D Retail Cash Register, Risk Quant Terminal champion, and dedicated unique sculptures
- * for About Working with a Team and About Range with zero reuse from Cornell DTI).
+ * Lowe's 3D Retail Cash Register, Risk Quant Terminal, Boss Rush Astral Crown, PipsNet Domino GNN,
+ * and dedicated unique sculptures for About Working with a Team and About Range).
  */
 export const ACTIVE_CHAMPION_VARIANT: Partial<Record<FormationKind, string>> = {
   "exp-h2-construction": "h2-crane-pick-and-place",
+  "boss-rush-arena": "boss-rush-astral-ring",
+  "pipsnet-gnn": "pipsnet-domino-gnn",
   "risk-terminal": "risk-monitor-candles",
   "jetstream-weather": "js-sun-cloud",
   "liveboard-canvas": "lb-whiteboard-cursors",
@@ -348,12 +354,12 @@ export function getOverviewAnchor(
   }
 
   if (section === "library") {
-    const cols = Math.min(4, Math.ceil(count / 2));
+    const cols = Math.min(5, Math.ceil(count / 2));
     const row = Math.floor(index / cols);
     const col = index % cols;
     const rowLen = row === 0 ? Math.min(cols, count) : Math.max(1, count - cols);
     const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
-    const x = u * 6.8;
+    const x = u * (cols >= 5 ? 7.6 : 6.8);
     const y = row === 0 ? 0.72 : -1.36;
     const z = row === 0 ? 0.12 : -0.08;
     return [x, y, z];
@@ -365,7 +371,7 @@ export function getOverviewAnchor(
     const rowLen = isTop ? topCount : count - topCount;
     const col = isTop ? index : index - topCount;
     const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
-    const x = u * (isTop ? 6.6 : 5.0);
+    const x = u * (rowLen >= 5 ? 7.6 : isTop ? 6.6 : 5.0);
     const y = (isTop ? 0.72 : -1.36) + (isTop ? 1 : -1) * Math.cos(u * Math.PI) * 0.18;
     return [x, y, isTop ? 0.12 : -0.06];
   }
@@ -381,7 +387,10 @@ export function getOverviewAnchor(
   }
 
   if (count >= 11) {
-    const rowSizes = [4, 5, count - 9];
+    const rowSizes =
+      count >= 15
+        ? [Math.floor(count / 3), Math.ceil(count / 3), count - Math.floor(count / 3) - Math.ceil(count / 3)]
+        : [4, 5, count - 9];
     let row = 0;
     let col = index;
     if (index >= rowSizes[0] + rowSizes[1]) {
@@ -393,7 +402,7 @@ export function getOverviewAnchor(
     }
     const len = rowSizes[row];
     const u = len > 1 ? col / (len - 1) - 0.5 : 0;
-    const spanX = row === 0 ? 5.8 : row === 1 ? 7.6 : 5.8;
+    const spanX = len >= 6 ? 8.2 : len === 5 ? 7.4 : 5.8;
     const rowY = row === 0 ? 1.18 : row === 1 ? -0.45 : -2.08;
     const z = (1 - row) * 0.12;
     return [u * spanX, rowY, z];
