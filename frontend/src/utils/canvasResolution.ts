@@ -1,6 +1,6 @@
-export const CANVAS_PIXEL_BUDGET = 3840 * 2160;
+export const CANVAS_PIXEL_BUDGET = 2560 * 1440;
 export const CANVAS_DIMENSION_LIMIT = 4096;
-const PHYSICAL_SUPERSAMPLING = 1.5;
+const PHYSICAL_SUPERSAMPLING = 1;
 
 /**
  * Keep rendering quality tied to display pixels rather than zoomed CSS pixels.

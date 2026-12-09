@@ -1,5 +1,6 @@
 import {
   Component,
+  memo,
   useEffect,
   useMemo,
   useRef,
@@ -162,6 +163,7 @@ type CubeState = {
   delay: number;
   flipAxis: number;
   wasHidden: boolean;
+  poppingOut: boolean;
   parentIdx: number;
 };
 
@@ -257,8 +259,8 @@ function LivingCubeSwarm({
   const targetColor = useMemo(() => new Color(), []);
   const projVec = useMemo(() => new Vector3(), []);
 
-  // Crisp precision-milled beveled cube geometry (12.5% bevel radius for Apple/GameCube specular catchlights)
-  const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 5, 0.125), []);
+  // Crisp precision-milled beveled cube geometry (2 bevel segments = 300 tris/cube vs 1,452 at 5 segments!)
+  const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.125), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const timelineRef = useRef(0);
@@ -312,6 +314,7 @@ function LivingCubeSwarm({
           delay: cell.microDelay,
           flipAxis: i % 3,
           wasHidden: isSurplus,
+          poppingOut: false,
           parentIdx: i % CUBE_COUNT,
         };
       }
@@ -345,6 +348,7 @@ function LivingCubeSwarm({
         delay: (i / SWARM_POOL_COUNT) * 0.16,
         flipAxis: i % 3,
         wasHidden: isSurplus,
+        poppingOut: false,
         parentIdx: i % CUBE_COUNT,
       };
     });
@@ -377,6 +381,7 @@ function LivingCubeSwarm({
         const cell = BOOT_HERO_CUBE[parentIdx];
         const isSurplus = i >= CUBE_COUNT;
         st.parentIdx = parentIdx;
+        st.poppingOut = false;
         if (isSurplus) {
           // Newly split cubes start nested inside their parent cube at 0.99× scale (hidden until split beat)
           st.x = parent.x;
@@ -412,16 +417,18 @@ function LivingCubeSwarm({
     }
 
     bootSplitActiveRef.current = false;
+    // Exclude hidden AND mid-pop-out cubes (as well as tiny mid-pop specks) so rapid tab
+    // switching never leaves a half-shrunk cube flying across the screen as a dust particle!
     const visibleIndices: number[] = [];
-    for (let i = 0; i < states.length; i++) {
-      if (states[i].scale > 0.005) visibleIndices.push(i);
-    }
+    const fullSizeParents: number[] = [];
 
-    // Pass 1: Snapshot all currently visible cubes and assign their wave delays first
+    // Pass 1: Snapshot all genuinely live visible cubes and assign their wave delays first
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
-      if (st.scale <= 0.005) continue;
+      const isLive = !st.wasHidden && !st.poppingOut && st.scale > 0.04;
+      if (!isLive) continue;
       st.wasHidden = false;
+      st.poppingOut = false;
       st.parentIdx = i;
       st.startX = st.x;
       st.startY = st.y;
@@ -432,15 +439,21 @@ function LivingCubeSwarm({
       st.startScale = st.scale;
       const normX = MathUtils.clamp((st.x + 5.5) / 11, 0, 1);
       st.delay = normX * 0.18 + (i % 5) * 0.008;
+      visibleIndices.push(i);
+      if (st.startScale >= 0.13) fullSizeParents.push(i);
     }
 
-    // Pass 2: Seat every currently hidden cube inside a live parent cube at 0.99× scale on the parent's exact start beat
+    const parentPool = fullSizeParents.length > 0 ? fullSizeParents : visibleIndices;
+
+    // Pass 2: Seat every hidden or mid-pop-out cube inside a full-size live parent at 0.99× scale on the parent's exact beat
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
-      if (st.scale > 0.005) continue;
+      const isLive = !st.wasHidden && !st.poppingOut && st.scale > 0.04;
+      if (isLive) continue;
       st.wasHidden = true;
-      if (visibleIndices.length > 0) {
-        const parentIdx = visibleIndices[i % visibleIndices.length];
+      st.poppingOut = false;
+      if (parentPool.length > 0) {
+        const parentIdx = parentPool[i % parentPool.length];
         const parent = states[parentIdx];
         st.parentIdx = parentIdx;
         st.x = parent.startX;
@@ -462,13 +475,14 @@ function LivingCubeSwarm({
         st.delay = parent.delay;
       } else {
         st.parentIdx = i % CUBE_COUNT;
+        st.scale = 0;
         st.startX = st.x;
         st.startY = st.y;
         st.startZ = st.z;
         st.startRx = st.rx;
         st.startRy = st.ry;
         st.startRz = st.rz;
-        st.startScale = 0.17 * 0.99;
+        st.startScale = 0.172 * 0.99;
         st.delay = 0;
       }
     }
@@ -566,11 +580,11 @@ function LivingCubeSwarm({
       const spacing = 0.436 + hoverMix * 0.036;
       const subScale = 0.424 + hoverMix * 0.01;
 
-      for (let i = 0; i < SWARM_POOL_COUNT; i++) {
+      // Only update & draw the 120 active boot cubes (GPU skips all 120 surplus instances!)
+      for (let i = 0; i < CUBE_COUNT; i++) {
         const st = states[i];
-        const cell = BOOT_HERO_CUBE[i % CUBE_COUNT];
+        const cell = BOOT_HERO_CUBE[i];
         if (!cell) continue;
-        const isSurplus = i >= CUBE_COUNT;
 
         localVec
           .set(cell.gx * spacing, cell.gy * spacing, cell.gz * spacing)
@@ -582,11 +596,13 @@ function LivingCubeSwarm({
         st.rx = rotX;
         st.ry = rotY;
         st.rz = rotZ;
-        st.scale = isSurplus ? 0 : MathUtils.damp(st.scale, subScale, 9, delta);
+        st.scale = MathUtils.damp(st.scale, subScale, 9, delta);
+        st.wasHidden = false;
+        st.poppingOut = false;
 
         dummy.position.set(st.x, st.y, st.z);
         dummy.rotation.set(st.rx, st.ry, st.rz);
-        dummy.scale.setScalar(isSurplus ? 0.00001 : st.scale);
+        dummy.scale.setScalar(st.scale);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
 
@@ -594,6 +610,7 @@ function LivingCubeSwarm({
         st.color.lerp(targetColor, 1 - Math.exp(-delta * 8));
         mesh.setColorAt(i, st.color);
       }
+      mesh.count = CUBE_COUNT;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       return;
@@ -615,6 +632,8 @@ function LivingCubeSwarm({
       bootSplitActiveRef.current = false;
     }
 
+    let activeInstanceCount = 0;
+
     for (let i = 0; i < SWARM_POOL_COUNT; i++) {
       const st = states[i];
       const tgt = targets[i];
@@ -623,19 +642,12 @@ function LivingCubeSwarm({
       const mergePartner = states[mergeIdx];
 
       if (st.wasHidden && targetHidden) {
-        // Stay cleanly parked & invisible without flashing or moving
+        // Stay cleanly parked & invisible; GPU skips rendering indices >= mesh.count
         st.x = mergePartner ? mergePartner.x : tgt.x;
         st.y = mergePartner ? mergePartner.y : tgt.y;
         st.z = mergePartner ? mergePartner.z : tgt.z;
         st.scale = 0;
-        dummy.position.set(st.x, st.y, st.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(0.00001);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-        targetColor.set(tgt.color);
-        st.color.copy(targetColor);
-        mesh.setColorAt(i, st.color);
+        st.poppingOut = false;
         continue;
       }
 
@@ -648,9 +660,11 @@ function LivingCubeSwarm({
         st.rz = tgt.rz;
         st.scale = tgt.scale;
         st.wasHidden = targetHidden;
+        st.poppingOut = false;
       } else if (targetHidden) {
         // More -> fewer cubes: surplus cubes quickly pop out of existence right in place,
         // then park invisibly inside a live cube for future splits.
+        st.poppingOut = true;
         const popDelay = isBootSplit ? st.delay : (i % 6) * 0.012;
         const popDuration = 0.16;
         if (elapsed < popDelay) {
@@ -681,9 +695,11 @@ function LivingCubeSwarm({
             st.z = mergePartner ? mergePartner.z : tgt.z;
             st.scale = 0;
             st.wasHidden = true;
+            st.poppingOut = false;
           }
         }
       } else if (isBootSplit) {
+        st.poppingOut = false;
         // Cohesive 2-stage intro: Stage 1 fractures the solid cube radially into tumbling
         // mini-cubes (splitting extras at full 0.99->1.0 scale); Stage 2 flows into main sculptures!
         if (st.wasHidden && elapsed < st.delay) {
@@ -749,6 +765,7 @@ function LivingCubeSwarm({
           }
         }
       } else if (elapsed < st.delay) {
+        st.poppingOut = false;
         // Anticipation beat: active cubes squeeze subtly; spawning cubes stay hidden inside parent until exact split beat
         const antic = MathUtils.clamp(elapsed / Math.max(st.delay, 0.01), 0, 1);
         st.x = st.startX;
@@ -758,6 +775,7 @@ function LivingCubeSwarm({
           ? 0
           : st.startScale * (1 - Math.sin(antic * Math.PI) * 0.07);
       } else {
+        st.poppingOut = false;
         const rawP = MathUtils.clamp((elapsed - st.delay) / duration, 0, 1);
         if (rawP < 1) {
           // Parametric GameCube wave: crisp easeOutBack lock-in + monotonic 180° flip + parabolic arc.
@@ -792,6 +810,10 @@ function LivingCubeSwarm({
         }
       }
 
+      if (st.scale > 0.003) {
+        activeInstanceCount = i + 1;
+      }
+
       dummy.position.set(st.x, st.y, st.z);
       dummy.rotation.set(st.rx, st.ry, st.rz);
       dummy.scale.setScalar(st.scale <= 0.003 ? 0.00001 : st.scale);
@@ -806,12 +828,12 @@ function LivingCubeSwarm({
       mesh.setColorAt(i, st.color);
     }
 
+    mesh.count = Math.max(1, activeInstanceCount);
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 
-    // Project 100% of Overview cluster anchors directly to zoom-invariant viewport percentages!
-    // Because NDC [-1, 1] -> [0%, 100%] does not depend on R3F's async resize size.width/height,
-    // floating pills stay locked to their 3D sculptures with ZERO multi-frame jump on browser zoom.
+    // Project 100% of Overview cluster anchors directly to zoom-invariant GPU-composited transforms!
+    // Using cqw/cqh on the fixed container avoids 60fps CSS layout recalculations AND browser-zoom jumps.
     if (!selected && rigRef.current) {
       rigRef.current.updateMatrixWorld();
 
@@ -829,11 +851,12 @@ function LivingCubeSwarm({
         const pctY = (-projVec.y * 0.5 + 0.5) * 100;
         const prevX = Number(el.dataset.px ?? -999);
         const prevY = Number(el.dataset.py ?? -999);
-        if (Math.abs(pctX - prevX) > 0.015 || Math.abs(pctY - prevY) > 0.015) {
-          el.dataset.px = pctX.toFixed(3);
-          el.dataset.py = pctY.toFixed(3);
-          el.style.left = `${pctX.toFixed(3)}%`;
-          el.style.top = `${pctY.toFixed(3)}%`;
+        if (Math.abs(pctX - prevX) > 0.025 || Math.abs(pctY - prevY) > 0.025) {
+          const sx = pctX.toFixed(2);
+          const sy = pctY.toFixed(2);
+          el.dataset.px = sx;
+          el.dataset.py = sy;
+          el.style.transform = `translate3d(calc(${sx}cqw - 50%), calc(${sy}cqh - 50%), 0)`;
         }
         if (el.style.visibility !== "visible") {
           el.style.visibility = "visible";
@@ -994,7 +1017,7 @@ class StageErrorBoundary extends Component<
 }
 
 function computeCanvasDpr(): number {
-  if (typeof window === "undefined") return 1.5;
+  if (typeof window === "undefined") return 1;
   return computeCanvasPixelRatio(
     window.innerWidth,
     window.innerHeight,
@@ -1002,7 +1025,65 @@ function computeCanvasDpr(): number {
   );
 }
 
-export default function SpatialStage({
+const StageLighting = memo(function StageLighting() {
+  return (
+    <>
+      {/* High-craft 3-value studio lighting with violet hemisphere bounce (NO flat washed-out ambient!) */}
+      <ambientLight intensity={0.34} color="#f5efff" />
+      <hemisphereLight args={["#ffffff", "#5a3fa3", 0.58]} />
+      <directionalLight position={[6, 9, 8]} intensity={2.15} color="#ffffff" />
+      <directionalLight position={[-7, 3, -4]} intensity={1.35} color="#c0a3ff" />
+      <directionalLight position={[2, -6, 3]} intensity={0.48} color="#f4c7e4" />
+
+      {/* High-contrast studio HDRI with bright softbox strips AND dark deep-violet negative-fill cards */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={3.2}
+          color="#ffffff"
+          scale={[11, 5, 1]}
+          position={[0, 7, 5]}
+          rotation={[Math.PI / 3, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          color="#d6bfff"
+          scale={[6, 10, 1]}
+          position={[-8, 2, 3]}
+          rotation={[0, Math.PI / 2.6, 0]}
+        />
+        <Lightformer
+          form="circle"
+          intensity={1.6}
+          color="#f7d2eb"
+          scale={5}
+          position={[6, 3, 6]}
+          rotation={[0, -Math.PI / 3, 0]}
+        />
+        {/* Negative-fill reflection cards so clearcoat bevels gleam with real crystal contrast */}
+        <Lightformer
+          form="rect"
+          intensity={0.35}
+          color="#1e1240"
+          scale={[14, 10, 1]}
+          position={[8, -1, -2]}
+          rotation={[0, -Math.PI / 2.2, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.35}
+          color="#261852"
+          scale={[14, 8, 1]}
+          position={[-4, -7, -3]}
+          rotation={[-Math.PI / 2.4, 0, 0]}
+        />
+      </Environment>
+    </>
+  );
+});
+
+const SpatialStage = memo(function SpatialStage({
   items,
   section,
   selected,
@@ -1063,69 +1144,7 @@ export default function SpatialStage({
         }}
         frameloop={pageVisible && !suspended ? "always" : "never"}
       >
-        {/* High-craft 3-value studio lighting with violet hemisphere bounce (NO flat washed-out ambient!) */}
-        <ambientLight intensity={0.34} color="#f5efff" />
-        <hemisphereLight args={["#ffffff", "#5a3fa3", 0.58]} />
-        <directionalLight
-          position={[6, 9, 8]}
-          intensity={2.15}
-          color="#ffffff"
-        />
-        <directionalLight
-          position={[-7, 3, -4]}
-          intensity={1.35}
-          color="#c0a3ff"
-        />
-        <directionalLight
-          position={[2, -6, 3]}
-          intensity={0.48}
-          color="#f4c7e4"
-        />
-
-        {/* High-contrast studio HDRI with bright softbox strips AND dark deep-violet negative-fill cards */}
-        <Environment resolution={256} frames={1}>
-          <Lightformer
-            form="rect"
-            intensity={3.2}
-            color="#ffffff"
-            scale={[11, 5, 1]}
-            position={[0, 7, 5]}
-            rotation={[Math.PI / 3, 0, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2.2}
-            color="#d6bfff"
-            scale={[6, 10, 1]}
-            position={[-8, 2, 3]}
-            rotation={[0, Math.PI / 2.6, 0]}
-          />
-          <Lightformer
-            form="circle"
-            intensity={1.6}
-            color="#f7d2eb"
-            scale={5}
-            position={[6, 3, 6]}
-            rotation={[0, -Math.PI / 3, 0]}
-          />
-          {/* Negative-fill reflection cards so clearcoat bevels gleam with real crystal contrast */}
-          <Lightformer
-            form="rect"
-            intensity={0.35}
-            color="#1e1240"
-            scale={[14, 10, 1]}
-            position={[8, -1, -2]}
-            rotation={[0, -Math.PI / 2.2, 0]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={0.35}
-            color="#261852"
-            scale={[14, 8, 1]}
-            position={[-4, -7, -3]}
-            rotation={[-Math.PI / 2.4, 0, 0]}
-          />
-        </Environment>
+        <StageLighting />
 
         <LivingCubeSwarm
           items={items}
@@ -1145,4 +1164,6 @@ export default function SpatialStage({
       </Canvas>
     </StageErrorBoundary>
   );
-}
+});
+
+export default SpatialStage;
