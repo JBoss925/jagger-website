@@ -132,9 +132,9 @@ export const profileContent: ProfileContent = {
       headlineTop: "Don’t take my word",
       headlineAccent: "— run them here.",
       description:
-        "Language playgrounds, a browser neural solver, an interactive game wiki, a quant terminal, a physics sim, a renderer, and daily games you can explore right here.",
+        "Language playgrounds, a browser neural solver, a quant terminal, a physics sim, a rendering engine, and daily games you can try right in the browser.",
       mobileDescription:
-        "Language playgrounds, a neural solver, a game wiki, a quant terminal, and daily games right in the browser."
+        "Language playgrounds, a neural solver, a quant terminal, a physics sim, and daily games right in the browser."
     },
     {
       id: "library",

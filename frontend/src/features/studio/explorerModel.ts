@@ -80,27 +80,38 @@ const browserRoutes = new Set([
   "/genetic-ts",
   "/rengine",
 ]);
-const browserAction = /^Open (?:Editor|Demo|Games|App|Arena|Wiki)$/i;
+const browserAction = /^Open (?:Editor|Demo|Games|App|Arena)$/i;
+const wikiAction = /^Open Wiki$/i;
 
-/** Return only an interactive browser destination, never a paper or download. */
+function isSafeBrowserDestination(href: string): boolean {
+  if (browserRoutes.has(href)) return true;
+  try {
+    const url = new URL(href);
+    const isLocalDev =
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+    const isProdSubdomain =
+      url.protocol === "https:" &&
+      (url.hostname === "jaggerbrulato.com" ||
+        url.hostname.endsWith(".jaggerbrulato.com"));
+    return (isProdSubdomain || isLocalDev) && !/\.[a-z0-9]{2,5}$/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/** Return only an interactive browser demo destination, never a paper, wiki, or download. */
 export function getDemoHref(project: ProjectEntry): string | undefined {
-  return project.links.find((link) => {
-    if (!browserAction.test(link.label)) return false;
-    if (browserRoutes.has(link.href)) return true;
-    try {
-      const url = new URL(link.href);
-      const isLocalDev =
-        (url.protocol === "http:" || url.protocol === "https:") &&
-        (url.hostname === "localhost" || url.hostname === "127.0.0.1");
-      const isProdSubdomain =
-        url.protocol === "https:" &&
-        (url.hostname === "jaggerbrulato.com" ||
-          url.hostname.endsWith(".jaggerbrulato.com"));
-      return (isProdSubdomain || isLocalDev) && !/\.[a-z0-9]{2,5}$/i.test(url.pathname);
-    } catch {
-      return false;
-    }
-  })?.href;
+  return project.links.find(
+    (link) => browserAction.test(link.label) && isSafeBrowserDestination(link.href),
+  )?.href;
+}
+
+/** Return an interactive project wiki destination when present (embeddable in Theater Mode, excluded from Demos). */
+export function getWikiHref(project: ProjectEntry): string | undefined {
+  return project.links.find(
+    (link) => wikiAction.test(link.label) && isSafeBrowserDestination(link.href),
+  )?.href;
 }
 
 /** A complete, deduplicated set of useful destinations for an inspector. */

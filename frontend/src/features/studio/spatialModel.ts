@@ -15,6 +15,7 @@ import {
   categoryFor,
   filterProjects,
   getDemoHref,
+  getWikiHref,
   getProjectResources,
   type CategoryId,
 } from "./explorerModel";
@@ -380,17 +381,11 @@ export function getItemsForSection(
     const filtered = filterProjects(query, category);
     return filtered.map((project) => {
       const demoHref = getDemoHref(project);
-      const hasDemo = Boolean(demoHref);
-      const demoLink = demoHref
-        ? project.links.find((l) => l.href === demoHref)
-        : undefined;
+      const wikiHref = getWikiHref(project);
       const paper = libraryCatalog.find((p) => p.slug === project.slug);
       const badges: string[] = [];
-      if (hasDemo) {
-        badges.push(
-          demoLink && /wiki/i.test(demoLink.label) ? "Live Wiki" : "Live Demo",
-        );
-      }
+      if (demoHref) badges.push("Live Demo");
+      else if (wikiHref) badges.push("Wiki");
       if (paper) badges.push(paper.docsHref ? "Paper + Docs" : "Paper");
       return {
         uid: `projects:${project.slug}`,
@@ -670,4 +665,4 @@ export function getItemsForSection(
   });
 }
 
-export { categories, categoryFor, getDemoHref, getProjectResources, type CategoryId };
+export { categories, categoryFor, getDemoHref, getWikiHref, getProjectResources, type CategoryId };

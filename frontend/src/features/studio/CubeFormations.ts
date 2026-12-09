@@ -36,8 +36,8 @@ const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
  */
 export const ACTIVE_CHAMPION_VARIANT: Partial<Record<FormationKind, string>> = {
   "exp-h2-construction": "h2-crane-pick-and-place",
-  "boss-rush-arena": "boss-rush-astral-ring",
-  "pipsnet-gnn": "pipsnet-domino-gnn",
+  "boss-rush-arena": "boss-rush-overlord-duel",
+  "pipsnet-gnn": "pipsnet-domino-trio",
   "risk-terminal": "risk-monitor-candles",
   "jetstream-weather": "js-sun-cloud",
   "liveboard-canvas": "lb-whiteboard-cursors",

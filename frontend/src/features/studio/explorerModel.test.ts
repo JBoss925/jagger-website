@@ -8,6 +8,7 @@ import {
   categoryFor,
   filterProjects,
   getDemoHref,
+  getWikiHref,
   getProjectResources,
 } from "./explorerModel";
 import { isEmbeddableDemo } from "./spatialModel";
@@ -46,10 +47,9 @@ describe("spatial explorer content model", () => {
     expect(filterProjects("unfindable-92731", "all")).toEqual([]);
   });
 
-  it("offers browser destinations and embeds Arena, JetStream, Risk, PipsNet, Boss Rush Wiki, and Games in-app", () => {
+  it("offers browser destinations and embeds Arena, JetStream, Risk, PipsNet, and Games in-app while keeping Boss Rush Wiki embeddable outside Demos", () => {
     for (const [slug, href] of Object.entries({
       ojaml: "/ojaml",
-      "boss-rush": "https://bossrush-wiki.jaggerbrulato.com/",
       pipsnet: "https://pipsnet.jaggerbrulato.com/",
       risk: "https://risk.jaggerbrulato.com/",
       jaggerscript: "/jaggerscript",
@@ -62,7 +62,12 @@ describe("spatial explorer content model", () => {
       expect(getDemoHref(project(slug))).toBe(href);
       expect(isEmbeddableDemo(href)).toBe(true);
     }
+    expect(getWikiHref(project("boss-rush"))).toBe(
+      "https://bossrush-wiki.jaggerbrulato.com/",
+    );
+    expect(isEmbeddableDemo(getWikiHref(project("boss-rush")))).toBe(true);
     for (const slug of [
+      "boss-rush",
       "hearth",
       "aixc-compressor",
       "liveboard",

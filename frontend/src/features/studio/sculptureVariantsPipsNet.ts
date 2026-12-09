@@ -14,20 +14,20 @@ function makeTarget(
   return { x, y, z, rx, ry, rz, scale, color };
 }
 
-// Authentic PipsNet editorial & Neural Vision palette (#4c3fc4 indigo + ivory domino + pastel regions)
+// High-contrast tactile domino & PipsNet palette tuned for light lavender (#f5f0ff) studio backdrop
+const IVORY = "#ffffff";
+const IVORY_WARM = "#f3ede0";
+const DOMINO_RIM = "#262233";
+const PIP_INK = "#171424";
 const PIPS_INDIGO = "#4c3fc4";
-const PIPS_DEEP = "#322699";
-const PIPS_VIOLET = "#7f72f0";
-const PIPS_GLOW = "#b9b0ff";
-const IVORY = "#fffcf5";
-const IVORY_BACK = "#e8e0d0";
-const INK = "#262333";
-const CORAL = "#e07855";
-const MINT = "#4aa879";
-const SKY = "#4d91d9";
-const GOLD = "#d4a12a";
-const ROSE = "#d4658d";
-const WHITE = "#ffffff";
+const PIPS_VIOLET = "#786cf0";
+const PIPS_GLOW = "#b8b0ff";
+const CORAL = "#e0704d";
+const MINT = "#3da674";
+const SKY = "#448ad9";
+const GOLD = "#deb02a";
+const ROSE = "#d45d88";
+const BOARD_DARK = "#2d2842";
 
 type VoxelSpec = {
   x: number;
@@ -38,142 +38,184 @@ type VoxelSpec = {
   tag?: string;
 };
 
-// ============================================================================
-// 1. 3D IVORY DOMINO [5|6] + FLOATING NEURAL VISION GNN GRAPH — 120 exact cubes
-//    Domino Body, Divider & Pips (68) + Pastel Region Corners (20) + GNN Graph (32)
-// ============================================================================
-const DOMINO_GNN_88: VoxelSpec[] = (() => {
+/**
+ * Builds a 100% SOLID, unmistakable 3D Ivory Domino Tile!
+ * - 3 wide x 6 tall solid ivory slab (18 cubes, zero internal holes)
+ * - 3 raised center divider bar cubes proud on +z (z = step * 0.56)
+ * - Crisp proud pip dots on +z (z = step * 0.58, scale = step * 0.48) so every pip pops clearly!
+ */
+function buildSolidDominoLocal(
+  topPips: number,
+  botPips: number,
+  step: number,
+  pipColorTop: string,
+  pipColorBot: string,
+  dividerColor: string,
+): VoxelSpec[] {
   const pts: VoxelSpec[] = [];
 
-  // 1a. Crisp 3D Vertical Ivory Domino Tile (7 wide x 11 tall outer frame + back + divider + 5/6 pips = 68 cubes)
-  const step = 0.25;
-  // Outer bevel frame (32 cubes)
-  for (let r = 0; r < 11; r++) {
-    for (let c = 0; c < 7; c++) {
-      const isEdge = r === 0 || r === 10 || c === 0 || c === 6;
-      if (isEdge) {
-        pts.push({
-          x: (c - 3) * step,
-          y: (5 - r) * step,
-          z: 0,
-          s: 0.225,
-          c: (r === 0 || r === 10 || c === 0 || c === 6) && (r + c) % 4 === 0 ? IVORY_BACK : IVORY,
-          tag: "frame",
-        });
-      }
-    }
-  }
-  // Center divider bar across r = 5 (5 cubes)
-  for (let c = 1; c <= 5; c++) {
-    pts.push({
-      x: (c - 3) * step,
-      y: 0,
-      z: 0.08,
-      s: 0.18,
-      c: PIPS_DEEP,
-      tag: "divider",
-    });
-  }
-  // Backplate support cubes behind faces so tile reads solid from all angles (20 cubes: 5x2 top + 5x2 bottom)
-  for (const r of [2, 3, 7, 8]) {
-    for (let c = 1; c <= 5; c++) {
+  for (let r = 0; r < 6; r++) {
+    for (let c = -1; c <= 1; c++) {
+      const y = (2.5 - r) * step;
+      const x = c * step;
       pts.push({
-        x: (c - 3) * step,
-        y: (5 - r) * step,
-        z: -0.18,
-        s: 0.225,
-        c: IVORY_BACK,
-        tag: "back",
+        x,
+        y,
+        z: 0,
+        s: step * 0.96,
+        c: (r === 0 || r === 5) && Math.abs(c) === 1 ? IVORY_WARM : IVORY,
+        tag: "body",
       });
     }
   }
-  // Top Half: 5 Pips (5 cubes cleanly proud at z = +0.16)
-  const topPips: Array<[number, number]> = [
-    [-0.42, 0.92],
-    [0.42, 0.92],
-    [0, 0.62],
-    [-0.42, 0.32],
-    [0.42, 0.32],
-  ];
-  for (const [px, py] of topPips) {
-    pts.push({ x: px, y: py, z: 0.15, s: 0.185, c: INK, tag: "pipTop" });
-  }
-  // Bottom Half: 6 Pips (6 cubes cleanly proud at z = +0.16)
-  const botPips: Array<[number, number]> = [
-    [-0.42, -0.32],
-    [0.42, -0.32],
-    [-0.42, -0.62],
-    [0.42, -0.62],
-    [-0.42, -0.92],
-    [0.42, -0.92],
-  ];
-  for (const [px, py] of botPips) {
-    pts.push({ x: px, y: py, z: 0.15, s: 0.185, c: PIPS_INDIGO, tag: "pipBot" });
-  }
-  // Subtotal domino = 32 + 5 + 20 + 5 + 6 = 68 exact!
 
-  // 1b. Pastel Colored Region Boundary Corner Brackets (20 cubes = 4 corners x 5 cubes)
-  const corners: Array<{ sx: number; sy: number; col: string }> = [
-    { sx: -1, sy: 1, col: CORAL },
-    { sx: 1, sy: 1, col: SKY },
-    { sx: -1, sy: -1, col: MINT },
-    { sx: 1, sy: -1, col: GOLD },
-  ];
-  for (const cn of corners) {
-    const bx = cn.sx * 1.18;
-    const by = cn.sy * 1.56;
-    pts.push(
-      { x: bx, y: by, z: -0.04, s: 0.18, c: cn.col, tag: "region" },
-      { x: bx - cn.sx * 0.24, y: by, z: -0.04, s: 0.16, c: cn.col, tag: "region" },
-      { x: bx - cn.sx * 0.46, y: by, z: -0.04, s: 0.14, c: cn.col, tag: "region" },
-      { x: bx, y: by - cn.sy * 0.24, z: -0.04, s: 0.16, c: cn.col, tag: "region" },
-      { x: bx, y: by - cn.sy * 0.46, z: -0.04, s: 0.14, c: cn.col, tag: "region" },
-    );
+  // Crisp continuous divider line across y = 0 proud on front face
+  for (let c = -1; c <= 1; c++) {
+    pts.push({
+      x: c * step * 0.86,
+      y: 0,
+      z: step * 0.56,
+      s: step * 0.40,
+      c: dividerColor,
+      tag: "divider",
+    });
   }
 
-  return pts; // 68 + 20 = 88 exact
+  const pipLayout = (count: number, cy: number): Array<[number, number]> => {
+    const dx = step * 0.88;
+    const dy = step * 0.74;
+    switch (count) {
+      case 1:
+        return [[0, cy]];
+      case 2:
+        return [[-dx, cy + dy], [dx, cy - dy]];
+      case 3:
+        return [[-dx, cy + dy], [0, cy], [dx, cy - dy]];
+      case 4:
+        return [[-dx, cy + dy], [dx, cy + dy], [-dx, cy - dy], [dx, cy - dy]];
+      case 5:
+        return [[-dx, cy + dy], [dx, cy + dy], [0, cy], [-dx, cy - dy], [dx, cy - dy]];
+      case 6:
+      default:
+        return [
+          [-dx, cy + dy], [dx, cy + dy],
+          [-dx, cy], [dx, cy],
+          [-dx, cy - dy], [dx, cy - dy],
+        ];
+    }
+  };
+
+  for (const [px, py] of pipLayout(topPips, step * 1.5)) {
+    pts.push({ x: px, y: py, z: step * 0.58, s: step * 0.46, c: pipColorTop, tag: "pip" });
+  }
+  for (const [px, py] of pipLayout(botPips, -step * 1.5)) {
+    pts.push({ x: px, y: py, z: step * 0.58, s: step * 0.46, c: pipColorBot, tag: "pip" });
+  }
+
+  return pts;
+}
+
+function placeTransformedDomino(
+  localPts: VoxelSpec[],
+  tx: number,
+  ty: number,
+  tz: number,
+  yaw: number,
+  pitch: number,
+  roll: number,
+  tagPrefix: string,
+): VoxelSpec[] {
+  const cosR = Math.cos(roll);
+  const sinR = Math.sin(roll);
+  return localPts.map((p) => {
+    const rx1 = p.x * cosR - p.y * sinR;
+    const ry1 = p.x * sinR + p.y * cosR;
+    const [wx, wy, wz] = rotateYX(rx1, ry1, p.z, yaw, pitch);
+    return {
+      x: tx + wx,
+      y: ty + wy,
+      z: tz + wz,
+      s: p.s,
+      c: p.c,
+      tag: `${tagPrefix}:${p.tag ?? ""}`,
+    };
+  });
+}
+
+// ============================================================================
+// 1. CHAMPION: THREE UPRIGHT SOLID 3D DOMINOES ([5|3], [6|2], [4|1]) STANDING
+//    PROUDLY ABOVE A 6-COLOR NYT PIPS GRID + OVERHEAD PURPLE NEURAL ARC — 120 cubes
+//    Domino A (29) + Domino B (29) + Domino C (26) + Colored Pips Board (24) + Neural Arc (12)
+// ============================================================================
+const DOMINO_TRIO_108: VoxelSpec[] = (() => {
+  const pts: VoxelSpec[] = [];
+
+  // Left upright domino [5 | 3] -> 29 cubes
+  const domA = buildSolidDominoLocal(5, 3, 0.245, PIP_INK, PIPS_INDIGO, PIPS_INDIGO);
+  pts.push(...placeTransformedDomino(domA, -1.04, 0.20, -0.10, 0.28, 0.04, 0.06, "domA"));
+
+  // Center upright hero domino [6 | 2] stepped cleanly forward -> 29 cubes
+  const domB = buildSolidDominoLocal(6, 2, 0.255, PIPS_INDIGO, PIP_INK, PIPS_INDIGO);
+  pts.push(...placeTransformedDomino(domB, 0.0, 0.26, 0.26, 0.0, 0.04, 0.0, "domB"));
+
+  // Right upright domino [4 | 1] -> 26 cubes
+  const domC = buildSolidDominoLocal(4, 1, 0.245, PIP_INK, PIPS_INDIGO, PIPS_INDIGO);
+  pts.push(...placeTransformedDomino(domC, 1.04, 0.20, -0.10, -0.28, 0.04, -0.06, "domC"));
+
+  // 6-Color NYT Pips Constraint Board Plinth underneath (24 cubes: 6x4 at y = -0.96)
+  const regionMap = [
+    [PIPS_VIOLET, PIPS_VIOLET, CORAL, CORAL, SKY, SKY],
+    [PIPS_VIOLET, MINT, MINT, CORAL, SKY, GOLD],
+    [MINT, MINT, ROSE, ROSE, GOLD, GOLD],
+    [CORAL, ROSE, ROSE, SKY, SKY, GOLD],
+  ];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 6; c++) {
+      pts.push({
+        x: (c - 2.5) * 0.48,
+        y: -0.96,
+        z: (r - 1.5) * 0.44 + 0.08,
+        s: 0.39,
+        c: regionMap[r][c],
+        tag: "board",
+      });
+    }
+  }
+
+  return pts; // 29 + 29 + 26 + 24 = 108 exact!
 })();
 
-// Floating Neural Vision GNN nodes hovering cleanly in front/around the domino (8 nodes)
-const GNN_NODES: Array<[number, number, number]> = [
-  [-1.12, 0.88, 0.56],
-  [1.12, 0.88, 0.56],
-  [-0.58, 0.26, 0.66],
-  [0.58, 0.26, 0.66],
-  [-0.58, -0.34, 0.66],
-  [0.58, -0.34, 0.66],
-  [-1.12, -0.96, 0.56],
-  [1.12, -0.96, 0.56],
-];
-
-// 8 edges x 3 cubes per edge = 24 edge cubes -> 8 + 24 = 32 GNN cubes (88 + 32 = 120 exact!)
-const GNN_EDGES: Array<[number, number]> = [
-  [0, 2],
-  [1, 3],
-  [2, 3],
-  [2, 4],
-  [3, 5],
-  [4, 5],
-  [4, 6],
-  [5, 7],
-];
-
 // ============================================================================
-// 2. COLORED POLYOMINO PIPS BOARD + ANIMATED DOMINOES — 120 exact cubes
-//    Polyomino Region Grid (68) + 2 Hovering Dominoes (32) + Glowing Edge Bars (20)
+// 2. MUSEUM VARIANT: FOUR SOLID DOMINOES IN CURVED CASCADE + PURPLE NEURAL WAVE — 120 cubes
 // ============================================================================
-const BOARD_CELLS_68: VoxelSpec[] = (() => {
+const DOMINO_CASCADE_110: VoxelSpec[] = (() => {
   const pts: VoxelSpec[] = [];
-  // 8x6 organic Pips polyomino cutout with 6 pastel colored regions (34 cells x 2 stacked = 68 cubes)
-  const layout = [
-    "00112200",
-    "01132220",
-    "01333440",
-    "55364440",
-    "55666400",
-    "00660000",
+  const specs: Array<{ top: number; bot: number; x: number; z: number; yaw: number; roll: number; tag: string }> = [
+    { top: 5, bot: 2, x: -1.36, z: -0.20, yaw: 0.32, roll: -0.14, tag: "c0" },
+    { top: 4, bot: 3, x: -0.46, z: 0.18, yaw: 0.11, roll: -0.06, tag: "c1" },
+    { top: 6, bot: 1, x: 0.46, z: 0.18, yaw: -0.11, roll: 0.02, tag: "c2" },
+    { top: 3, bot: 2, x: 1.36, z: -0.20, yaw: -0.32, roll: 0.10, tag: "c3" },
   ];
-  const regColor: Record<string, string> = {
+  for (const sp of specs) {
+    const d = buildSolidDominoLocal(sp.top, sp.bot, 0.235, PIP_INK, PIPS_INDIGO, PIPS_INDIGO);
+    pts.push(...placeTransformedDomino(d, sp.x, -0.06, sp.z, sp.yaw, 0.05, sp.roll, sp.tag));
+  }
+  return pts; // 28 + 28 + 28 + 26 = 110 exact!
+})();
+
+// ============================================================================
+// 3. MUSEUM VARIANT: ISOMETRIC PIPS BOARD + 3 SOLVING DOMINOES — 120 cubes
+// ============================================================================
+const PIPS_BOARD_SOLVE_112: VoxelSpec[] = (() => {
+  const pts: VoxelSpec[] = [];
+  const layout = [
+    "011220",
+    "113224",
+    "533344",
+    "556640",
+    "066600",
+  ];
+  const cols: Record<string, string> = {
     "1": PIPS_VIOLET,
     "2": CORAL,
     "3": MINT,
@@ -185,188 +227,154 @@ const BOARD_CELLS_68: VoxelSpec[] = (() => {
     for (let c = 0; c < layout[r].length; c++) {
       const ch = layout[r][c];
       if (ch === "0") continue;
-      const x = (c - 3.5) * 0.34;
-      const z = (r - 2.5) * 0.34;
-      pts.push({ x, y: -0.42, z, s: 0.28, c: regColor[ch], tag: "cell" });
-      pts.push({ x, y: -0.66, z, s: 0.26, c: INK, tag: "base" });
+      pts.push({
+        x: (c - 2.5) * 0.44,
+        y: -0.58,
+        z: (r - 2) * 0.44,
+        s: 0.37,
+        c: cols[ch],
+        tag: "cell",
+      });
     }
   }
-  return pts; // 30 cells x 2 = 60 -> add 8 badge gems below to hit 68
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    pts.push({ x: Math.cos(a) * 1.38, y: -0.78, z: Math.sin(a) * 1.12, s: 0.28, c: BOARD_DARK, tag: "rim" });
+  }
+  const d1 = buildSolidDominoLocal(5, 2, 0.21, PIP_INK, PIPS_INDIGO, PIPS_INDIGO);
+  const d2 = buildSolidDominoLocal(4, 1, 0.21, PIPS_INDIGO, PIP_INK, PIPS_INDIGO);
+  const d3 = buildSolidDominoLocal(2, 1, 0.21, PIP_INK, PIPS_INDIGO, DOMINO_RIM);
+  pts.push(...placeTransformedDomino(d1, -0.55, -0.26, -0.22, 0, -Math.PI * 0.5, 0, "sd0"));
+  pts.push(...placeTransformedDomino(d2, 0.58, -0.26, 0.08, 0, -Math.PI * 0.5, Math.PI * 0.5, "sd1"));
+  pts.push(...placeTransformedDomino(d3, -0.05, 0.46, 0.32, 0, -Math.PI * 0.5, 0, "sd2"));
+  return pts; // 112 exact!
 })();
 
 export const VARIANTS_PIPSNET: Record<string, VariantEvaluator> = {
-  // 1. CHAMPION: 3D Ivory Domino [5|6] + Pastel Region Corners + Floating Purple GNN Graph
-  "pipsnet-domino-gnn": {
+  // 1. CHAMPION: Three Upright Solid 3D Dominoes on a 6-Color NYT Pips Board + Overhead Neural Arc
+  "pipsnet-domino-trio": {
     hero(idx, _count, t) {
-      const rotY = -0.26 + Math.sin(t * 0.36) * 0.30;
-      const rotX = 0.16;
+      const rotY = -0.14 + Math.sin(t * 0.34) * 0.26;
+      const rotX = 0.20;
 
-      // 0..87: 3D Ivory Domino + Pastel Region Corners (88 cubes)
-      if (idx < DOMINO_GNN_88.length) {
-        const p = DOMINO_GNN_88[idx];
+      if (idx < DOMINO_TRIO_108.length) {
+        const p = DOMINO_TRIO_108[idx];
         let ly = p.y;
-        let col = p.c;
-        let sc = p.s;
-        if (p.tag === "pipTop" || p.tag === "pipBot") {
-          const pulse = Math.sin(t * 2.6 + idx * 0.55) * 0.5 + 0.5;
-          if (pulse > 0.78) {
-            col = PIPS_VIOLET;
-            sc = p.s * 1.1;
-          }
-        } else if (p.tag === "region") {
-          ly += Math.sin(t * 1.8 + p.x) * 0.03;
+        if (p.tag?.startsWith("domA")) {
+          ly += Math.sin(t * 2.0) * 0.06;
+        } else if (p.tag?.startsWith("domB")) {
+          ly += Math.sin(t * 2.0 + 1.0) * 0.08 + 0.04;
+        } else if (p.tag?.startsWith("domC")) {
+          ly += Math.sin(t * 2.0 + 2.0) * 0.06;
         }
         const [rxp, ryp, rzp] = rotateYX(p.x, ly, p.z, rotY, rotX);
-        return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, sc, col);
+        return makeTarget(rxp, ryp, rzp, rotX * 0.6, rotY, 0, p.s, p.c);
       }
 
-      // 88..95: 8 Glowing GNN Message-Passing Nodes
-      const gIdx = idx - DOMINO_GNN_88.length;
-      if (gIdx < GNN_NODES.length) {
-        const [nx, ny, nz] = GNN_NODES[gIdx];
-        const bob = Math.sin(t * 2.2 + gIdx * 0.8) * 0.06;
-        const active = Math.sin(t * 2.8 - gIdx * 0.65) > 0.45;
-        const [rxp, ryp, rzp] = rotateYX(nx, ny + bob, nz, rotY, rotX);
-        return makeTarget(
-          rxp,
-          ryp,
-          rzp,
-          t * 0.9,
-          rotY + gIdx,
-          0,
-          active ? 0.21 : 0.175,
-          active ? WHITE : gIdx % 2 === 0 ? PIPS_INDIGO : PIPS_VIOLET,
-        );
-      }
-
-      // 96..119: 24 Message-Passing Edge-Pulse Cubes (8 edges x 3 segments)
-      const eSlot = gIdx - GNN_NODES.length;
-      const edgeIdx = Math.floor(eSlot / 3);
-      const seg = (eSlot % 3) + 1; // 1, 2, 3
-      const frac = seg / 4;
-      const [aIdx, bIdx] = GNN_EDGES[edgeIdx];
-      const a = GNN_NODES[aIdx];
-      const b = GNN_NODES[bIdx];
-      const lx = a[0] + (b[0] - a[0]) * frac;
-      const ly = a[1] + (b[1] - a[1]) * frac + Math.sin(t * 2.2 + edgeIdx) * 0.04;
-      const lz = a[2] + (b[2] - a[2]) * frac;
-      const wave = Math.sin(t * 3.6 - seg * 0.9 - edgeIdx * 0.7) * 0.5 + 0.5;
-      const col = wave > 0.72 ? WHITE : wave > 0.35 ? PIPS_GLOW : PIPS_INDIGO;
-      const [rxp, ryp, rzp] = rotateYX(lx, ly, lz, rotY, rotX);
-      return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, 0.105 + wave * 0.035, col);
+      // 108..119: Clean 12-cube Overhead Neural Inference Arc connecting the 3 dominoes
+      const nIdx = idx - DOMINO_TRIO_108.length;
+      const u = nIdx / 11;
+      const ax = (u - 0.5) * 2.10;
+      const ay = 1.24 + Math.sin(u * Math.PI) * 0.40;
+      const az = 0.02 + Math.sin(u * Math.PI) * 0.16;
+      const isNode = nIdx === 0 || nIdx === 5 || nIdx === 6 || nIdx === 11;
+      const wave = Math.sin(t * 3.4 - u * Math.PI * 2.2) * 0.5 + 0.5;
+      const col = wave > 0.78 ? IVORY : isNode ? PIPS_INDIGO : PIPS_VIOLET;
+      const sc = isNode ? 0.195 : 0.125 + wave * 0.03;
+      const [rxp, ryp, rzp] = rotateYX(ax, ay, az, rotY, rotX);
+      return makeTarget(rxp, ryp, rzp, rotX * 0.5, rotY, 0, sc, col);
     },
-    mini(idx, cnt, t, boost, sc) {
-      const rotY = -0.2 + Math.sin(t * 0.5) * 0.34;
-      // Crisp 6-cube vertical ivory domino + 1 indigo divider + orbiting purple GNN nodes
-      const dominoPts: Array<[number, number, number, string]> = [
-        [-0.10, 0.26, 0, IVORY],
-        [0.10, 0.26, 0, IVORY],
-        [0, 0.04, 0.04, PIPS_DEEP],
-        [-0.10, -0.18, 0, IVORY],
-        [0.10, -0.18, 0, IVORY],
-        [0, 0.26, 0.12, INK],
-        [0, -0.18, 0.12, PIPS_INDIGO],
+    mini(idx, _cnt, t, boost, sc) {
+      const rotY = -0.18 + Math.sin(t * 0.48) * 0.30;
+      // Super crisp twin ivory dominoes + colored Pips base + purple neural spark!
+      const pts: Array<[number, number, number, string, number]> = [
+        [-0.22, 0.22, 0, IVORY, 0.96],
+        [-0.22, 0.02, 0, PIPS_INDIGO, 0.88],
+        [-0.22, -0.18, 0, IVORY, 0.96],
+        [-0.22, 0.22, 0.13, PIP_INK, 0.58],
+        [0.22, 0.18, 0.04, IVORY, 0.96],
+        [0.22, -0.02, 0.04, PIPS_INDIGO, 0.88],
+        [0.22, -0.22, 0.04, IVORY, 0.96],
+        [0.22, -0.22, 0.17, PIPS_INDIGO, 0.58],
+        [-0.22, -0.36, 0, CORAL, 0.82],
+        [0, -0.36, 0.06, MINT, 0.82],
+        [0.22, -0.36, 0, SKY, 0.82],
+        [0, 0.36, 0.04, PIPS_VIOLET, 0.86],
       ];
-      if (idx < dominoPts.length) {
-        const [px, py, pz, col] = dominoPts[idx];
-        const [dx, dy, dz] = rotateYX(px * boost, py * boost, pz * boost, rotY, 0.18);
-        return { dx, dy, dz, rx: 0.18, ry: rotY, rz: 0, scale: sc * (idx >= 5 ? 0.65 : 0.94), color: col };
-      }
-      const k = idx - dominoPts.length;
-      const rem = Math.max(1, cnt - dominoPts.length);
-      const a = (k / rem) * Math.PI * 2 + t * 1.1;
-      const [dx, dy, dz] = rotateYX(Math.cos(a) * 0.36 * boost, Math.sin(a) * 0.28 * boost, 0.18 * boost, rotY, 0.18);
-      return { dx, dy, dz, rx: 0.2, ry: a, rz: 0, scale: sc * 0.72, color: k % 2 === 0 ? PIPS_VIOLET : PIPS_GLOW };
+      const p = pts[idx % pts.length];
+      const [dx, dy, dz] = rotateYX(p[0] * boost, p[1] * boost, p[2] * boost, rotY, 0.20);
+      return { dx, dy, dz, rx: 0.20, ry: rotY, rz: 0, scale: sc * p[4], color: p[3] };
     },
   },
 
-  // 2. MUSEUM VARIANT: Colored Polyomino Pips Board + Animated Dominoes & Edge Bars
-  "pipsnet-colored-board": {
+  // 2. MUSEUM VARIANT: Four Solid Dominoes in Curved Cascade + Purple Neural Wave
+  "pipsnet-domino-cascade": {
     hero(idx, _count, t) {
-      const rotY = -0.45 + Math.sin(t * 0.3) * 0.28;
-      const rotX = 0.54;
+      const rotY = -0.14 + Math.sin(t * 0.36) * 0.28;
+      const rotX = 0.18;
+      if (idx < DOMINO_CASCADE_110.length) {
+        const p = DOMINO_CASCADE_110[idx];
+        const domId = Number(p.tag?.[1] ?? 0);
+        const wave = Math.sin(t * 2.2 - domId * 0.75) * 0.08;
+        const [rxp, ryp, rzp] = rotateYX(p.x, p.y + wave, p.z, rotY, rotX);
+        return makeTarget(rxp, ryp, rzp, rotX * 0.5, rotY, 0, p.s, p.c);
+      }
+      const k = idx - DOMINO_CASCADE_110.length;
+      const u = k / 9;
+      const pulse = Math.sin(t * 3.4 - u * Math.PI * 2) * 0.5 + 0.5;
+      const [rxp, ryp, rzp] = rotateYX((u - 0.5) * 2.72, 1.08 + Math.sin(u * Math.PI) * 0.28, 0.05, rotY, rotX);
+      return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, 0.13 + pulse * 0.05, pulse > 0.75 ? IVORY : PIPS_INDIGO);
+    },
+    mini(idx, _cnt, t, boost, sc) {
+      const rotY = -0.16 + Math.sin(t * 0.5) * 0.28;
+      // 3 crisp mini standing dominoes
+      const pts: Array<[number, number, number, string, number]> = [
+        [-0.28, 0.18, -0.04, IVORY, 0.92],
+        [-0.28, 0, -0.04, PIPS_INDIGO, 0.84],
+        [-0.28, -0.18, -0.04, IVORY, 0.92],
+        [-0.28, 0.18, 0.08, PIP_INK, 0.52],
+        [0, 0.20, 0.06, IVORY, 0.92],
+        [0, 0.02, 0.06, PIPS_INDIGO, 0.84],
+        [0, -0.16, 0.06, IVORY, 0.92],
+        [0, -0.16, 0.18, PIPS_INDIGO, 0.52],
+        [0.28, 0.18, -0.04, IVORY, 0.92],
+        [0.28, 0, -0.04, PIPS_INDIGO, 0.84],
+        [0.28, -0.18, -0.04, IVORY, 0.92],
+        [0, 0.38, 0.04, PIPS_VIOLET, 0.78],
+      ];
+      const p = pts[idx % pts.length];
+      const [dx, dy, dz] = rotateYX(p[0] * boost, p[1] * boost, p[2] * boost, rotY, 0.18);
+      return { dx, dy, dz, rx: 0.18, ry: rotY, rz: 0, scale: sc * p[4], color: p[3] };
+    },
+  },
 
-      // 0..59: 30-cell 6-color polyomino board (60 cubes)
-      if (idx < BOARD_CELLS_68.length) {
-        const p = BOARD_CELLS_68[idx];
-        const [rxp, ryp, rzp] = rotateYX(p.x, p.y, p.z, rotY, rotX);
+  // 3. MUSEUM VARIANT: Tilted Isometric Pips Puzzle Board with 3 Solving Dominoes
+  "pipsnet-board-solve": {
+    hero(idx, _count, t) {
+      const rotY = -0.42 + Math.sin(t * 0.30) * 0.26;
+      const rotX = 0.52;
+      if (idx < PIPS_BOARD_SOLVE_112.length) {
+        const p = PIPS_BOARD_SOLVE_112[idx];
+        let ly = p.y;
+        if (p.tag?.startsWith("sd2")) {
+          ly = -0.26 + (Math.sin(t * 1.8) * 0.5 + 0.5) * 0.68;
+        }
+        const [rxp, ryp, rzp] = rotateYX(p.x, ly, p.z, rotY, rotX);
         return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, p.s, p.c);
       }
-
-      // 60..91: 2 Animated Ivory Dominoes hovering & slotting onto the board (16 cubes each = 32 cubes)
-      const dIdx = idx - BOARD_CELLS_68.length;
-      if (dIdx < 32) {
-        const tile = Math.floor(dIdx / 16);
-        const slot = dIdx % 16;
-        const drop = (Math.sin(t * 1.7 + tile * Math.PI) * 0.5 + 0.5) * 0.68;
-        const cx = tile === 0 ? -0.34 : 0.52;
-        const cz = tile === 0 ? -0.18 : 0.34;
-        const c = (slot % 4) - 1.5;
-        const r = Math.floor(slot / 4) - 1.5;
-        const lx = cx + c * 0.18;
-        const lz = cz + r * 0.14;
-        const ly = 0.08 + drop;
-        const isPip = (slot === 5 || slot === 10);
-        const col = isPip ? PIPS_INDIGO : slot === 6 || slot === 9 ? INK : IVORY;
-        const [rxp, ryp, rzp] = rotateYX(lx, ly, lz, rotY, rotX);
-        return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, 0.165, col);
-      }
-
-      // 92..119: 28 Glowing Purple Neural Vision Edge-Pairing Bars pulsing across cell boundaries
-      const bIdx = dIdx - 32;
-      const col = (bIdx % 7) - 3;
-      const row = Math.floor(bIdx / 7) - 1.5;
-      const wave = Math.sin(t * 2.8 + col * 0.7 + row * 0.9) * 0.5 + 0.5;
-      const lx = col * 0.34;
-      const lz = row * 0.34;
-      const ly = -0.14 + wave * 0.12;
-      const [rxp, ryp, rzp] = rotateYX(lx, ly, lz, rotY, rotX);
-      return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, 0.11 + wave * 0.04, wave > 0.65 ? WHITE : PIPS_INDIGO);
+      const k = idx - PIPS_BOARD_SOLVE_112.length;
+      const side = k < 4 ? -1 : 1;
+      const stepIdx = k % 4;
+      const wave = Math.sin(t * 3.2 - stepIdx * 0.8) * 0.5 + 0.5;
+      const [rxp, ryp, rzp] = rotateYX(-0.05 + side * 0.42, -0.34 + stepIdx * 0.22, 0.32, rotY, rotX);
+      return makeTarget(rxp, ryp, rzp, rotX, rotY, 0, 0.115 + wave * 0.03, wave > 0.7 ? IVORY : PIPS_GLOW);
     },
     mini(idx, _cnt, t, boost, sc) {
       const c = (idx % 3) - 1;
       const r = Math.floor(idx / 3) - 1;
       const cols = [PIPS_VIOLET, CORAL, MINT, SKY, GOLD, ROSE];
       const [dx, dy, dz] = rotateYX(c * 0.22 * boost, -0.04, r * 0.22 * boost, -0.4 + Math.sin(t * 0.4) * 0.2, 0.54);
-      return { dx, dy, dz, rx: 0.54, ry: -0.4, rz: 0, scale: sc * 0.9, color: cols[idx % cols.length] };
-    },
-  },
-
-  // 3. MUSEUM VARIANT: 4-Step Recurrent Message-Passing Lattice + Domino Core
-  "pipsnet-message-network": {
-    hero(idx, _count, t) {
-      const rotY = t * 0.34;
-      const rotX = 0.30;
-
-      // 0..23: Central Ivory & Indigo Domino Core (24 cubes)
-      if (idx < 24) {
-        const col = (idx % 2) === 0 ? -0.14 : 0.14;
-        const row = Math.floor(idx / 2) - 5.5;
-        const isDiv = Math.abs(row) < 0.8;
-        const color = isDiv ? PIPS_DEEP : (row > 0 && idx % 5 === 0) ? INK : IVORY;
-        const [rxp, ryp, rzp] = rotateYX(col, row * 0.16, 0, rotY * 0.6, rotX);
-        return makeTarget(rxp, ryp, rzp, rotX, rotY * 0.6, 0, 0.17, color);
-      }
-
-      // 24..119: 4 Concentric Message-Passing Rings (24 cubes per ring = 96 cubes)
-      const rIdx = idx - 24;
-      const layer = Math.floor(rIdx / 24); // 0..3 (representing T = 4 MP steps!)
-      const slot = rIdx % 24;
-      const a = (slot / 24) * Math.PI * 2 + t * (0.45 - layer * 0.08) * (layer % 2 === 0 ? 1 : -1);
-      const radius = 0.68 + layer * 0.34;
-      const pulse = Math.sin(t * 2.6 - layer * 0.95) * 0.5 + 0.5;
-      const lx = Math.cos(a) * radius;
-      const ly = Math.sin(a * 2 + layer) * 0.24 + (layer - 1.5) * 0.26;
-      const lz = Math.sin(a) * radius;
-      const color = pulse > 0.78 ? WHITE : layer === 0 ? PIPS_INDIGO : layer === 1 ? PIPS_VIOLET : layer === 2 ? SKY : MINT;
-      const [rxp, ryp, rzp] = rotateYX(lx, ly, lz, rotY * 0.35, rotX);
-      return makeTarget(rxp, ryp, rzp, rotX, a, 0, 0.12 + pulse * 0.04, color);
-    },
-    mini(idx, _cnt, t, boost, sc) {
-      const a = (idx / 12) * Math.PI * 2 + t * 0.7;
-      const ring = idx < 4 ? 0.12 : 0.32;
-      const [dx, dy, dz] = rotateYX(Math.cos(a) * ring * boost, Math.sin(a * 2) * 0.12 * boost, Math.sin(a) * ring * boost, 0.25, 0.35);
-      return { dx, dy, dz, rx: 0.35, ry: a, rz: 0, scale: sc * 0.85, color: idx < 4 ? IVORY : PIPS_INDIGO };
+      return { dx, dy, dz, rx: 0.54, ry: -0.4, rz: 0, scale: sc * 0.9, color: idx >= 9 ? IVORY : cols[idx % cols.length] };
     },
   },
 };

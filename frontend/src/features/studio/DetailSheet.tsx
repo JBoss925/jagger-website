@@ -16,6 +16,7 @@ import {
   isEmbeddableDemo,
   displayProjectTitle,
   getDemoHref,
+  getWikiHref,
   type SpatialItem,
 } from "./spatialModel";
 import { soundEngine } from "./soundEngine";
@@ -171,12 +172,10 @@ export default function DetailSheet({
     ? libraryCatalog.find((p) => p.slug === project.slug) ?? null
     : null;
   const hasDocs = Boolean(paper?.docsHref);
-  const demoHref = project ? getDemoHref(project) : undefined;
-  const demoLink =
-    project && demoHref
-      ? project.links.find((l) => l.href === demoHref)
-      : undefined;
-  const isWikiDemo = Boolean(demoLink && /wiki/i.test(demoLink.label));
+  const realDemoHref = project ? getDemoHref(project) : undefined;
+  const wikiHref = project ? getWikiHref(project) : undefined;
+  const demoHref = realDemoHref ?? wikiHref;
+  const isWikiDemo = !realDemoHref && Boolean(wikiHref);
   const isInternalDemo = isEmbeddableDemo(demoHref);
 
   const defaultTab: SheetTab =

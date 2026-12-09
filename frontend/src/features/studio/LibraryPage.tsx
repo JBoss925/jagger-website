@@ -19,7 +19,7 @@ export default function LibraryPage() {
     const hasPaper = Boolean(paper);
     const hasDocs = Boolean(paper?.docsHref);
     const hasDemo = p.links.some(
-      (l) => !/source|paper|reference/i.test(l.label),
+      (l) => !/source|paper|reference|wiki/i.test(l.label),
     );
     const matchesFilter =
       filter === "All work" ||
