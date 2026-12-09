@@ -648,6 +648,41 @@ function LivingCubeSwarm({
         st.rz = tgt.rz;
         st.scale = tgt.scale;
         st.wasHidden = targetHidden;
+      } else if (targetHidden) {
+        // More -> fewer cubes: surplus cubes quickly pop out of existence right in place,
+        // then park invisibly inside a live cube for future splits.
+        const popDelay = isBootSplit ? st.delay : (i % 6) * 0.012;
+        const popDuration = 0.16;
+        if (elapsed < popDelay) {
+          st.x = st.startX;
+          st.y = st.startY;
+          st.z = st.startZ;
+          st.rx = st.startRx;
+          st.ry = st.startRy;
+          st.rz = st.startRz;
+          st.scale = st.startScale;
+        } else {
+          const popP = MathUtils.clamp((elapsed - popDelay) / popDuration, 0, 1);
+          if (popP < 1) {
+            const popScale =
+              popP < 0.22
+                ? 1 + (popP / 0.22) * 0.08
+                : 1.08 * (1 - Math.pow((popP - 0.22) / 0.78, 2));
+            st.x = st.startX;
+            st.y = st.startY;
+            st.z = st.startZ;
+            st.rx = st.startRx;
+            st.ry = st.startRy + popP * 0.45;
+            st.rz = st.startRz;
+            st.scale = st.startScale * Math.max(0, popScale);
+          } else {
+            st.x = mergePartner ? mergePartner.x : tgt.x;
+            st.y = mergePartner ? mergePartner.y : tgt.y;
+            st.z = mergePartner ? mergePartner.z : tgt.z;
+            st.scale = 0;
+            st.wasHidden = true;
+          }
+        }
       } else if (isBootSplit) {
         // Cohesive 2-stage intro: Stage 1 fractures the solid cube radially into tumbling
         // mini-cubes (splitting extras at full 0.99->1.0 scale); Stage 2 flows into main sculptures!
@@ -667,76 +702,40 @@ function LivingCubeSwarm({
             const splitP = MathUtils.clamp(u / 0.42, 0, 1);
             const burstAmt = 1 - Math.pow(1 - splitP, 3);
             const arriveP = MathUtils.clamp((u - 0.34) / 0.66, 0, 1);
+            const arriveAmt = arriveP > 0 ? easeOutBack(arriveP, 1.06) : 0;
+            const arc = Math.sin(arriveP * Math.PI);
 
             const bx = MathUtils.lerp(st.startX, st.burstX, burstAmt);
             const by = MathUtils.lerp(st.startY, st.burstY, burstAmt);
             const bz = MathUtils.lerp(st.startZ, st.burstZ, burstAmt);
 
-            if (targetHidden) {
-              // Full-size cube flies into its live merge partner at 0.99× scale, then vanishes on arrival
-              const smoothArrive = arriveP * arriveP * (3 - 2 * arriveP);
-              const arc = Math.sin(arriveP * Math.PI);
-              const px = mergePartner ? mergePartner.x : tgt.x;
-              const py = mergePartner ? mergePartner.y : tgt.y;
-              const pz = mergePartner ? mergePartner.z : tgt.z;
-              const prx = mergePartner ? mergePartner.rx : tgt.rx;
-              const pry = mergePartner ? mergePartner.ry : tgt.ry;
-              const prz = mergePartner ? mergePartner.rz : tgt.rz;
-              const pScale =
-                mergePartner && mergePartner.scale > 0.005 ? mergePartner.scale : 0.172;
+            st.x = MathUtils.lerp(bx, tgt.x, arriveAmt);
+            st.y = MathUtils.lerp(by, tgt.y, arriveAmt) + arc * 0.42;
+            st.z = MathUtils.lerp(bz, tgt.z, arriveAmt) + arc * 0.62;
 
-              st.x = MathUtils.lerp(bx, px, smoothArrive);
-              st.y = MathUtils.lerp(by, py, smoothArrive) + arc * 0.42;
-              st.z = MathUtils.lerp(bz, pz, smoothArrive) + arc * 0.62;
+            // Spawning cube starts at 0.99× parent scale inside parent and glides to 1.0× target
+            const burstScale = MathUtils.lerp(
+              st.startScale,
+              st.wasHidden ? 0.23 * 0.99 : 0.23,
+              burstAmt,
+            );
+            st.scale =
+              MathUtils.lerp(burstScale, tgt.scale, Math.min(1, arriveP * 1.28)) *
+              (1 + arc * 0.12);
 
-              const burstScale = MathUtils.lerp(st.startScale, 0.23, burstAmt);
-              st.scale = MathUtils.lerp(burstScale, pScale * 0.99, smoothArrive);
-
-              const burstRx = st.startRx + st.spinX * burstAmt * 1.65;
-              const burstRy = st.startRy + st.spinY * burstAmt * 1.65;
-              const burstRz = st.startRz + st.spinZ * burstAmt * 1.3;
-              st.rx = MathUtils.lerp(burstRx, prx, smoothArrive);
-              st.ry = MathUtils.lerp(burstRy, pry, smoothArrive);
-              st.rz = MathUtils.lerp(burstRz, prz, smoothArrive) + smoothArrive * Math.PI;
-            } else {
-              const arriveAmt = arriveP > 0 ? easeOutBack(arriveP, 1.06) : 0;
-              const arc = Math.sin(arriveP * Math.PI);
-
-              st.x = MathUtils.lerp(bx, tgt.x, arriveAmt);
-              st.y = MathUtils.lerp(by, tgt.y, arriveAmt) + arc * 0.42;
-              st.z = MathUtils.lerp(bz, tgt.z, arriveAmt) + arc * 0.62;
-
-              // Spawning cube starts at 0.99× parent scale inside parent (never tiny dust!) and glides to 1.0× target
-              const burstScale = MathUtils.lerp(
-                st.startScale,
-                st.wasHidden ? 0.23 * 0.99 : 0.23,
-                burstAmt,
-              );
-              st.scale =
-                MathUtils.lerp(burstScale, tgt.scale, Math.min(1, arriveP * 1.28)) *
-                (1 + arc * 0.12);
-
-              const burstRx = st.startRx + st.spinX * burstAmt * 1.65;
-              const burstRy = st.startRy + st.spinY * burstAmt * 1.65;
-              const burstRz = st.startRz + st.spinZ * burstAmt * 1.3;
-              const flip = arriveAmt * Math.PI;
-              st.rx =
-                MathUtils.lerp(burstRx, tgt.rx, arriveAmt) +
-                (st.flipAxis === 0 ? flip : 0);
-              st.ry =
-                MathUtils.lerp(burstRy, tgt.ry, arriveAmt) +
-                (st.flipAxis === 1 ? flip : 0);
-              st.rz =
-                MathUtils.lerp(burstRz, tgt.rz, arriveAmt) +
-                (st.flipAxis === 2 ? flip : 0);
-            }
-          } else if (targetHidden) {
-            // Completely inside merge partner at 0.99× scale -> instant jump to 0 (invisible)
-            st.x = mergePartner ? mergePartner.x : tgt.x;
-            st.y = mergePartner ? mergePartner.y : tgt.y;
-            st.z = mergePartner ? mergePartner.z : tgt.z;
-            st.scale = 0;
-            st.wasHidden = true;
+            const burstRx = st.startRx + st.spinX * burstAmt * 1.65;
+            const burstRy = st.startRy + st.spinY * burstAmt * 1.65;
+            const burstRz = st.startRz + st.spinZ * burstAmt * 1.3;
+            const flip = arriveAmt * Math.PI;
+            st.rx =
+              MathUtils.lerp(burstRx, tgt.rx, arriveAmt) +
+              (st.flipAxis === 0 ? flip : 0);
+            st.ry =
+              MathUtils.lerp(burstRy, tgt.ry, arriveAmt) +
+              (st.flipAxis === 1 ? flip : 0);
+            st.rz =
+              MathUtils.lerp(burstRz, tgt.rz, arriveAmt) +
+              (st.flipAxis === 2 ? flip : 0);
           } else {
             st.wasHidden = false;
             const dampRate = 13;
@@ -760,42 +759,7 @@ function LivingCubeSwarm({
           : st.startScale * (1 - Math.sin(antic * Math.PI) * 0.07);
       } else {
         const rawP = MathUtils.clamp((elapsed - st.delay) / duration, 0, 1);
-        if (targetHidden) {
-          // Merging cube stays full size, glides directly into its live merge partner from 1.0 -> 0.99,
-          // and instantaneously snaps to 0 (invisible) the frame it lands completely inside the partner!
-          const px = mergePartner ? mergePartner.x : tgt.x;
-          const py = mergePartner ? mergePartner.y : tgt.y;
-          const pz = mergePartner ? mergePartner.z : tgt.z;
-          const prx = mergePartner ? mergePartner.rx : tgt.rx;
-          const pry = mergePartner ? mergePartner.ry : tgt.ry;
-          const prz = mergePartner ? mergePartner.rz : tgt.rz;
-
-          if (rawP < 1) {
-            const smoothP = rawP * rawP * (3 - 2 * rawP);
-            const arc = Math.sin(rawP * Math.PI);
-            const pScale =
-              mergePartner && mergePartner.scale > 0.005 ? mergePartner.scale : st.startScale;
-
-            st.x = MathUtils.lerp(st.startX, px, smoothP);
-            st.y = MathUtils.lerp(st.startY, py, smoothP) + arc * 0.36;
-            st.z = MathUtils.lerp(st.startZ, pz, smoothP) + arc * 0.56;
-            st.scale = MathUtils.lerp(st.startScale, pScale * 0.99, smoothP);
-
-            // Final local Z flip by π is an exact cube symmetry, guaranteeing 100% enclosure inside partner at 0.99×
-            st.rx = MathUtils.lerp(st.startRx, prx, smoothP);
-            st.ry = MathUtils.lerp(st.startRy, pry, smoothP);
-            st.rz = MathUtils.lerp(st.startRz, prz, smoothP) + smoothP * Math.PI;
-          } else {
-            st.x = px;
-            st.y = py;
-            st.z = pz;
-            st.rx = prx;
-            st.ry = pry;
-            st.rz = prz;
-            st.scale = 0;
-            st.wasHidden = true;
-          }
-        } else if (rawP < 1) {
+        if (rawP < 1) {
           // Parametric GameCube wave: crisp easeOutBack lock-in + monotonic 180° flip + parabolic arc.
           // Spawning cubes snap instantaneously 0 -> 0.99× parent scale inside parent at rawP = 0, then
           // smoothly transition from 0.99 -> 1.0 of full target size while splitting apart!
@@ -834,13 +798,11 @@ function LivingCubeSwarm({
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
 
-      if (targetHidden && mergePartner) {
-        targetColor.copy(mergePartner.color);
-      } else {
+      if (!targetHidden) {
         targetColor.set(tgt.color);
+        const colorRate = isBootSplit ? 4.2 : 8;
+        st.color.lerp(targetColor, reduced ? 1 : 1 - Math.exp(-delta * colorRate));
       }
-      const colorRate = isBootSplit ? 4.2 : 8;
-      st.color.lerp(targetColor, reduced ? 1 : 1 - Math.exp(-delta * colorRate));
       mesh.setColorAt(i, st.color);
     }
 
