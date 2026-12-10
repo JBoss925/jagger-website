@@ -55,7 +55,7 @@ describe("RenginePage", () => {
     expect(screen.getByRole("button", { name: /Wireframes: On/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Zoom in/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Switch Root to local space/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Path Choreography canvas/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Neon Serpent Hunt canvas/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Live Component Tree/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Collapse Root/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Previous demo/i })).toBeDisabled();
@@ -85,7 +85,7 @@ describe("RenginePage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Next demo/i }));
 
-    expect(screen.getByLabelText(/Path Grid Festival canvas/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Clockwork Orrery canvas/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Previous demo/i })).toBeEnabled();
   });
 
@@ -99,12 +99,12 @@ describe("RenginePage", () => {
     const toggle = screen.getByRole("button", { name: /Collapse Root/i });
     fireEvent.click(toggle);
     await waitFor(() => {
-      expect(screen.queryByText("Square Marcher", { exact: true })).not.toBeInTheDocument();
+      expect(screen.queryByText("Serpent Head", { exact: true })).not.toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Expand Root/i }));
 
-    expect(screen.getByText("Square Marcher", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText("Serpent Head", { exact: true })).toBeInTheDocument();
   });
 
   it("swaps a single node between world and local space", () => {
