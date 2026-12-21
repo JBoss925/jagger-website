@@ -39,6 +39,7 @@ const intervalOptions = [
 ];
 
 const projectCodes: Record<string, string> = {
+  "nfl-rulebook-verification": "LEAN",
   ojaml: "OJML",
   "boss-rush": "BOSS",
   pipsnet: "PIPS",

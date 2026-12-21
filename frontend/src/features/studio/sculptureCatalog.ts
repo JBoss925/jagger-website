@@ -23,6 +23,7 @@ import { VARIANTS_RISK } from "./sculptureVariantsRisk";
 import { VARIANTS_H2 } from "./sculptureVariantsH2";
 import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
 import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
+import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
 import { PAST_VARIANTS } from "./sculpturePastVariants";
 
 export type ExhibitEra =
@@ -83,6 +84,7 @@ const ALL_VARIANT_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_H2,
   ...VARIANTS_BOSS_RUSH,
   ...VARIANTS_PIPSNET,
+  ...VARIANTS_NFL_RULEBOOK,
   ...PAST_VARIANTS,
 };
 
@@ -875,8 +877,49 @@ const RAW_GROUPS: RawGroupSpec[] = [
   },
 
   // ==========================================================================
-  // PROJECTS (16 projects)
+  // PROJECTS (17 projects)
   // ==========================================================================
+  {
+    id: "proj-nfl-rulebook-verification",
+    title: "NFL Rulebook Verification",
+    subtitle: "Complete 2026 NFL Rulebook Formal Verification in Lean 4",
+    sectionLabel: "Projects",
+    formation: "nfl-rulebook-goalpost",
+    itemSlug: "nfl-rulebook-verification",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "nfl-goalpost-proof",
+        name: "Golden NFL Goalpost on Yard-Line Turf + Arcing Prolate Football + Emerald Proof Checkmark",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Golden football goalpost standing on a striped green turf field with a brown leather football sailing through the uprights next to a green verification checkmark shield",
+        councilScore: "9.5/10 Read · 9.4/10 Craft",
+        notes: "Instant formal-verification + NFL football silhouette: tall golden Y-goalpost with crimson wind ribbons on a yard-lined green turf plinth, spiraling leather football with white laces gliding smoothly through the uprights, and a floating emerald Lean 4 checkmark seal.",
+        variantKey: "nfl-goalpost-proof",
+      },
+      {
+        id: "nfl-playbook-chalkboard",
+        name: "X's & O's Playbook Chalkboard + Animated Pass Route + Ref A vs. Ref B Split Flags",
+        era: "Contender A",
+        blindGuess: "Tactical football chalkboard showing X's and O's across a golden line of scrimmage with a curved gold pass route and red versus blue referee flags underneath",
+        councilScore: "9.1/10 Read · 9.0/10 Craft",
+        notes: "Literal chalkboard view of the interactive report's animated play diagrams: crisp X's and O's, golden LOS, animated pass arc, and Ref A vs. Ref B divergence markers.",
+        variantKey: "nfl-playbook-chalkboard",
+      },
+      {
+        id: "nfl-scoreboard-6-1",
+        name: "Broadcast Stadium Scoreboard Proving the Legal 6–1 NFL Score Above Green Turf",
+        era: "Contender B",
+        blindGuess: "Navy stadium scoreboard displaying 6 to 1 in glowing green and gold digits mounted on pylons over a green football field",
+        councilScore: "8.9/10 Read · 8.8/10 Craft",
+        notes: "Celebrates the machine-checked exact_nfl_score_reachability_iff theorem proving 6–1 is legally reachable via a defensive 1-point safety on the Try while 7–1 is impossible.",
+        variantKey: "nfl-scoreboard-6-1",
+      },
+    ],
+  },
   {
     id: "proj-boss-rush",
     title: "Boss Rush",

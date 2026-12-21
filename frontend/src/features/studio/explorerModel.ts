@@ -28,6 +28,7 @@ export type ProjectResource = {
 };
 
 const projectCategories: Record<string, ProjectCategory> = {
+  "nfl-rulebook-verification": "languages",
   ojaml: "languages",
   jaggerscript: "languages",
   chains: "languages",
@@ -80,7 +81,7 @@ const browserRoutes = new Set([
   "/genetic-ts",
   "/rengine",
 ]);
-const browserAction = /^Open (?:Editor|Demo|Games|App|Arena)$/i;
+const browserAction = /^Open (?:Editor|Demo|Games|App|Arena|Report)$/i;
 const wikiAction = /^Open Wiki$/i;
 
 function isSafeBrowserDestination(href: string): boolean {

@@ -41,13 +41,13 @@ describe("CubeFormations dynamic mini-sculpture pool", () => {
     }
   });
 
-  it("renders identical full 12-cube mini geometry for PipsNet and Risk across Projects and Demos", () => {
+  it("renders identical full 12-cube mini geometry for NFL Rulebook Verification, PipsNet, and Risk across Projects and Demos", () => {
     const projectItems = getItemsForSection("projects", "all", "");
     const demoItems = getItemsForSection("demos", "all", "");
     const projectTargets = computeAllCubeTargets(projectItems, "projects", null, null, 1.0, -2.0);
     const demoTargets = computeAllCubeTargets(demoItems, "demos", null, null, 1.0, -2.0);
 
-    for (const slug of ["pipsnet", "risk"]) {
+    for (const slug of ["nfl-rulebook-verification", "pipsnet", "risk"]) {
       const pIdx = projectItems.findIndex((item) => item.slug === slug);
       const dIdx = demoItems.findIndex((item) => item.slug === slug);
       expect(pIdx).toBeGreaterThanOrEqual(0);

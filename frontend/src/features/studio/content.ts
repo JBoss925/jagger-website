@@ -3,6 +3,8 @@ import { profileContent } from "../../content/profile";
 export const projects = profileContent.projects;
 export const clean = (text: string) => text.replace(/\*\*/g, "");
 export const summaries: Record<string, string> = {
+  "nfl-rulebook-verification":
+    "All 19 Rules, 116 Sections, and 348 Articles of the 2026 NFL Rulebook verified in Lean 4—571 theorems, 0 sorry, 32 proven defects.",
   ojaml:
     "An ML-family language. From source code to WebAssembly, in your browser.",
   "boss-rush":

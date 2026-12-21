@@ -137,6 +137,16 @@ const SERVICES = [
     core: true,
   },
   {
+    id: "nfl-rulebook",
+    label: "NFL Rulebook",
+    envKey: "VITE_NFL_RULEBOOK_VERIFICATION_URL",
+    port: 5188,
+    prodUrl: "https://nfl-rulebook-verification.jaggerbrulato.com",
+    cwd: path.join(workspaceRoot, "nfl-rulebook-verification"),
+    command: ["node", path.join(__dirname, "serve-static.mjs"), "docs", "5188"],
+    core: true,
+  },
+  {
     id: "editor",
     label: "Editor (v2)",
     envKey: "VITE_EDITOR_URL",

@@ -28,7 +28,8 @@ export type SectionId =
   | "about";
 
 export type FormationKind =
-  // 16 bespoke content-driven project formations
+  // 17 bespoke content-driven project formations
+  | "nfl-rulebook-goalpost"
   | "ojaml-compiler"
   | "boss-rush-arena"
   | "pipsnet-gnn"
@@ -202,6 +203,8 @@ export const EMBEDDABLE_DEMOS = new Set([
   `${SITE_URLS.pipsnet}/`,
   SITE_URLS.bossrushWiki,
   `${SITE_URLS.bossrushWiki}/`,
+  SITE_URLS.nflRulebookVerification,
+  `${SITE_URLS.nflRulebookVerification}/`,
   SITE_URLS.arena,
   `${SITE_URLS.arena}/`,
   SITE_URLS.jetstream,
@@ -216,6 +219,7 @@ export function isEmbeddableDemo(href: string | undefined): boolean {
 }
 
 const PROJECT_FORMATION: Record<string, FormationKind> = {
+  "nfl-rulebook-verification": "nfl-rulebook-goalpost",
   ojaml: "ojaml-compiler",
   "boss-rush": "boss-rush-arena",
   pipsnet: "pipsnet-gnn",
@@ -250,6 +254,12 @@ const EXPERIENCE_FORMATION: Record<string, FormationKind> = {
 
 // Richer jewel-pastel triads (deep structural anchor + saturated primary + pearl-tinted light)
 const PASTEL_PALETTES: Record<string, PaletteSpec> = {
+  "nfl-rulebook-verification": {
+    primary: "#2e5c9a",
+    deep: "#1e3a5f",
+    light: "#d2e4fb",
+    glow: "#5a8de0",
+  },
   ojaml: {
     primary: "#8a66e0",
     deep: "#5b3ab5",

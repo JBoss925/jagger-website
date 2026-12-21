@@ -18,7 +18,7 @@ const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 describe("spatial explorer content model", () => {
   it("keeps the complete shared inventory and assigns each project one usable category", () => {
     expect(filterProjects("", "all")).toEqual(projects);
-    expect(projects).toHaveLength(16);
+    expect(projects).toHaveLength(17);
     const categorized = categories
       .filter((item) => item.id !== "all")
       .flatMap((category) => filterProjects("", category.id));
@@ -26,6 +26,7 @@ describe("spatial explorer content model", () => {
       projects.length,
     );
     expect(categorized).toHaveLength(projects.length);
+    expect(categoryFor(project("nfl-rulebook-verification"))).toBe("languages");
     expect(categoryFor(project("hearth"))).toBe("systems");
     expect(categoryFor(project("risk"))).toBe("systems");
     expect(categoryFor(project("pipsnet"))).toBe("systems");
@@ -49,6 +50,8 @@ describe("spatial explorer content model", () => {
 
   it("offers browser destinations and embeds Arena, JetStream, Risk, PipsNet, and Games in-app while keeping Boss Rush Wiki embeddable outside Demos", () => {
     for (const [slug, href] of Object.entries({
+      "nfl-rulebook-verification":
+        "https://nfl-rulebook-verification.jaggerbrulato.com/",
       ojaml: "/ojaml",
       pipsnet: "https://pipsnet.jaggerbrulato.com/",
       risk: "https://risk.jaggerbrulato.com/",

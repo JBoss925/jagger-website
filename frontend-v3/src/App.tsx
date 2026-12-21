@@ -7,7 +7,7 @@ type ProjectFilter = (typeof projectFilters)[number];
 
 const filterTerms: Record<Exclude<ProjectFilter, "Selected" | "All">, string[]> = {
   Product: ["react", "game", "mobile", "pwa", "ui", "frontend", "web", "roguelike"],
-  Systems: ["compiler", "runtime", "engine", "wasm", "parser", "language", "render", "dsp", "neural", "godot"],
+  Systems: ["compiler", "runtime", "engine", "wasm", "parser", "language", "render", "dsp", "neural", "godot", "lean", "verification"],
   Tools: ["library", "api", "tool", "package", "compression", "simulation", "developer", "solver"]
 };
 

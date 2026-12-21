@@ -12,6 +12,7 @@ import { VARIANTS_RISK } from "./sculptureVariantsRisk";
 import { VARIANTS_H2 } from "./sculptureVariantsH2";
 import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
 import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
+import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
 
 const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_PART_A,
@@ -27,15 +28,17 @@ const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_H2,
   ...VARIANTS_BOSS_RUSH,
   ...VARIANTS_PIPSNET,
+  ...VARIANTS_NFL_RULEBOOK,
 };
 
 /**
  * Active Live Sculptures (Season 3 — honoring all user preferences & locked favorites,
  * Lowe's 3D Retail Cash Register, Risk Quant Terminal, Boss Rush Astral Crown, PipsNet Domino GNN,
- * and dedicated unique sculptures for About Working with a Team and About Range).
+ * NFL Rulebook Verification Goalpost Proof Seal, and dedicated unique sculptures for About).
  */
 export const ACTIVE_CHAMPION_VARIANT: Partial<Record<FormationKind, string>> = {
   "exp-h2-construction": "h2-crane-pick-and-place",
+  "nfl-rulebook-goalpost": "nfl-goalpost-proof",
   "boss-rush-arena": "boss-rush-overlord-duel",
   "pipsnet-gnn": "pipsnet-domino-trio",
   "risk-terminal": "risk-monitor-candles",
@@ -357,12 +360,12 @@ export function getOverviewAnchor(
   }
 
   if (section === "library") {
-    const cols = Math.min(5, Math.ceil(count / 2));
-    const row = Math.floor(index / cols);
-    const col = index % cols;
+    const cols = Math.ceil(count / 2);
+    const row = index < cols ? 0 : 1;
+    const col = row === 0 ? index : index - cols;
     const rowLen = row === 0 ? Math.min(cols, count) : Math.max(1, count - cols);
     const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
-    const x = u * (cols >= 5 ? 7.6 : 6.8);
+    const x = u * (cols >= 6 ? 8.2 : cols >= 5 ? 7.6 : 6.8);
     const y = row === 0 ? 0.72 : -1.36;
     const z = row === 0 ? 0.12 : -0.08;
     return [x, y, z];

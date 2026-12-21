@@ -17,6 +17,7 @@ import jaggerGamesPreview from "../../frontend/src/assets/jagger-games-preview.j
 import jetstreamPreview from "../../frontend/src/assets/jetstream-preview.jpg";
 import liveboardPreview from "../../frontend/src/assets/liveboard-canvas-editor.jpg";
 import monadPreview from "../../frontend/src/assets/monad-preview.jpg";
+import nflRulebookPreview from "../../frontend/src/assets/nfl-rulebook-verification-preview.jpg";
 import ojamlPreview from "../../frontend/src/assets/ojaml-preview.jpg";
 import pipsnetPreview from "../../frontend/src/assets/pipsnet-preview.jpg";
 import portfolioPreview from "../../frontend/src/assets/portfolio-preview.jpg";
@@ -74,6 +75,7 @@ const JETSTREAM_URL = _siteUrl("VITE_JETSTREAM_URL", 5178, "https://jetstream.ja
 const RISK_URL = _siteUrl("VITE_RISK_URL", 5180, "https://risk.jaggerbrulato.com");
 const PIPSNET_URL = _siteUrl("VITE_PIPSNET_URL", 5186, "https://pipsnet.jaggerbrulato.com");
 const BOSSRUSH_WIKI_URL = _siteUrl("VITE_BOSSRUSH_WIKI_URL", 5187, "https://bossrush-wiki.jaggerbrulato.com");
+const NFL_RULEBOOK_VERIFICATION_URL = _siteUrl("VITE_NFL_RULEBOOK_VERIFICATION_URL", 5188, "https://nfl-rulebook-verification.jaggerbrulato.com");
 const EDITOR_URL = _siteUrl("VITE_EDITOR_URL", 5182, "https://editor.jaggerbrulato.com");
 const DESIGN_URL = _siteUrl("VITE_DESIGN_URL", 5183, "https://design.jaggerbrulato.com");
 const FINANCE_URL = _siteUrl("VITE_FINANCE_URL", 5184, "https://finance.jaggerbrulato.com");
@@ -807,6 +809,35 @@ export const profileContent: ProfileContent = {
     }
   ],
   projects: [
+    {
+      slug: "nfl-rulebook-verification",
+      title: "NFL Rulebook Verification",
+      description:
+        "A complete machine-checked formalization and adversarial audit of the **2026 Official Playing Rules of the National Football League** in pure **Lean 4.37.1**—covering **19/19 Rules, 116/116 Sections, and 348/348 Articles** across **18,389 lines and 571 theorems with zero `sorry` and zero `axiom`**.",
+      impact:
+        "Compiles 59/59 Lake build jobs with zero warnings and zero escape hatches. Proves 8 foundational cross-rule invariants—including exact NFL score reachability (proving 6–1 is legal while 7–1 is impossible) and 3D solid-steel goalpost equivalence below 45 ft—while exposing 13 direct contradictions, 12 real bugs (including a 2026 Rule 6-1-5 kickoff touchback non-monotonicity), 7 structural paradoxes, 34 Penalty Summary discrepancies, and a published 91-page PDF Index truncated at letter U, all explored in a 6-page animated interactive report.",
+      stack: [
+        "Lean 4",
+        "Formal Verification",
+        "Dependent Types",
+        "Theorem Proving",
+        "Lake",
+        "Domain Modeling",
+        "Invariant Proofs",
+        "Adversarial Audit",
+        "SVG Play Diagrams",
+        "Vanilla JS",
+        "CSS",
+        "Static Web App",
+        "Netlify"
+      ],
+      image: nflRulebookPreview,
+      links: [
+        { label: "Open Report", href: `${NFL_RULEBOOK_VERIFICATION_URL}/` },
+        { label: "Open Paper", href: `${PAPERS_URL}/nfl-rulebook-verification` },
+        { label: "Source", href: "https://github.com/JBoss925/nfl-rulebook-verification" }
+      ]
+    },
     {
       slug: "ojaml",
       title: "OJaml",
