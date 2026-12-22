@@ -33,9 +33,18 @@ export type ExperienceEntry = {
   }[];
 };
 
+export type ProjectCategory = "research" | "systems" | "play";
+
+export type ProjectCategoryMeta = {
+  id: ProjectCategory;
+  label: string;
+  description: string;
+};
+
 export type ProjectEntry = {
   slug: string;
   title: string;
+  category: ProjectCategory;
   description: string;
   impact: string;
   stack: string[];
@@ -105,6 +114,7 @@ export type ProfileContent = {
   sectionCopy: PortfolioSectionCopy[];
   sceneSections: SceneSection[];
   experience: ExperienceEntry[];
+  projectCategories: ProjectCategoryMeta[];
   projects: ProjectEntry[];
   skillClusters: SkillCluster[];
   jaggerscriptIntro: {

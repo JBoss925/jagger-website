@@ -1,15 +1,13 @@
 import { useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { headshotAsset, profileContent } from "../../shared/content/profile";
-import type { ProjectEntry } from "../../shared/types/content";
+import type { ProjectCategory } from "../../shared/types/content";
 
-const projectFilters = ["Selected", "Product", "Systems", "Tools", "All"] as const;
-type ProjectFilter = (typeof projectFilters)[number];
+type ProjectFilter = "all" | ProjectCategory;
 
-const filterTerms: Record<Exclude<ProjectFilter, "Selected" | "All">, string[]> = {
-  Product: ["react", "game", "mobile", "pwa", "ui", "frontend", "web", "roguelike"],
-  Systems: ["compiler", "runtime", "engine", "wasm", "parser", "language", "render", "dsp", "neural", "godot", "lean", "verification"],
-  Tools: ["library", "api", "tool", "package", "compression", "simulation", "developer", "solver"]
-};
+const filterOptions: { id: ProjectFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  ...profileContent.projectCategories.map(({ id, label }) => ({ id, label }))
+];
 
 const orbitDomains = [
   { id: "product", code: "01", label: "Product", detail: "Interfaces, behavior, and resilient user flows." },
@@ -44,24 +42,27 @@ function subdomainSiteHref(envValue: string | undefined, port: number, prodUrl: 
 
 const projectHref = (href: string) => href.startsWith("/") ? mainSiteHref(href) : href;
 
-function matchesFilter(project: ProjectEntry, filter: ProjectFilter, index: number) {
-  if (filter === "All") return true;
-  if (filter === "Selected") return index < 6;
-  const haystack = `${project.title} ${project.description} ${project.impact} ${project.stack.join(" ")}`.toLowerCase();
-  return filterTerms[filter].some((term) => haystack.includes(term));
-}
-
 function Arrow() {
   return <span aria-hidden="true">↗</span>;
 }
 
 function App() {
-  const [filter, setFilter] = useState<ProjectFilter>("Selected");
+  const [filter, setFilter] = useState<ProjectFilter>("all");
   const [activeOrbitId, setActiveOrbitId] = useState<(typeof orbitDomains)[number]["id"]>("product");
   const [orbitTilt, setOrbitTilt] = useState({ x: 0, y: 0 });
-  const projects = useMemo(
-    () => profileContent.projects.filter((project, index) => matchesFilter(project, filter, index)),
+  const visibleGroups = useMemo(
+    () =>
+      profileContent.projectCategories
+        .filter((cat) => filter === "all" || cat.id === filter)
+        .map((cat) => ({
+          cat,
+          items: profileContent.projects.filter((project) => project.category === cat.id)
+        })),
     [filter]
+  );
+  const visibleCount = useMemo(
+    () => visibleGroups.reduce((sum, group) => sum + group.items.length, 0),
+    [visibleGroups]
   );
   const activeOrbit = orbitDomains.find((domain) => domain.id === activeOrbitId) ?? orbitDomains[0];
   const orbitStyle = {
@@ -157,38 +158,66 @@ function App() {
           <div className="section-heading">
             <div>
               <p className="section-index">02 — Work archive</p><h2>Things I’ve built.</h2>
-              <p className="section-note">Showing {projects.length} of {profileContent.projects.length} projects. Open a project note for its impact, full stack, and every available link.</p>
+              <p className="section-note">Showing {visibleCount} of {profileContent.projects.length} projects across Research, Systems, and Play. Open a project note for its impact, full stack, and every available link.</p>
             </div>
             <div className="filters" aria-label="Filter projects">
-              {projectFilters.map((item) => <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}
+              {filterOptions.map((item) => {
+                const count =
+                  item.id === "all"
+                    ? profileContent.projects.length
+                    : profileContent.projects.filter((p) => p.category === item.id).length;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={filter === item.id ? "active" : ""}
+                    onClick={() => setFilter(item.id)}
+                  >
+                    {item.label} <span className="filter-count">{count}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div className="project-grid">
-            {projects.map((project) => {
-              const primaryLink = project.links[0];
-              const projectNumber = profileContent.projects.findIndex((item) => item.slug === project.slug) + 1;
-              return <article className="project-card" id={`project-${project.slug}`} key={project.slug}>
-                <a href={projectHref(primaryLink.href)} className="project-visual" aria-label={`${primaryLink.label}: ${project.title}`}>
-                  {project.image ? <img src={project.image} alt="" loading="lazy" /> : <span>{String(projectNumber).padStart(2, "0")}</span>}
-                  <div className="project-number">{String(projectNumber).padStart(2, "0")}</div><div className="project-open"><Arrow /></div>
-                </a>
-                <div className="project-meta">
-                  <div><h3>{project.title}</h3><p>{plainText(project.description)}</p></div>
-                  <ul>{project.stack.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul>
-                </div>
-                <details className="project-notes">
-                  <summary><span>Project notes</span><span aria-hidden="true">+</span></summary>
-                  <div className="project-notes-body">
-                    <div><span className="detail-label">Why it matters</span><p>{plainText(project.impact)}</p></div>
-                    <div><span className="detail-label">Full stack</span><div className="tag-cloud">{project.stack.map((item) => <span key={item}>{item}</span>)}</div></div>
-                    <div><span className="detail-label">Links</span><div className="project-links">{project.links.map((link) => <a key={link.label} href={projectHref(link.href)}>{link.label} <Arrow /></a>)}</div></div>
-                    {project.relatedLinks?.length ? <div><span className="detail-label">{project.slug === "portfolio-site" ? "All five portfolio views" : "Related"}</span><div className="related-links">{project.relatedLinks.map((link) => <a key={link.href} href={projectHref(link.href)}><strong>{link.label}</strong><span>{link.description}</span><Arrow /></a>)}</div></div> : null}
+          <div className="work-chapters">
+            {visibleGroups.map(({ cat, items }, groupIndex) => (
+              <section className="work-chapter" key={cat.id} aria-labelledby={`design-cat-${cat.id}`}>
+                <header className="work-chapter-head">
+                  <div>
+                    <span className="work-chapter-index">0{groupIndex + 1} / {cat.label.toUpperCase()} · {String(items.length).padStart(2, "0")}</span>
+                    <h3 id={`design-cat-${cat.id}`}>{cat.label}</h3>
                   </div>
-                </details>
-              </article>;
-            })}
+                  <p>{cat.description}</p>
+                </header>
+                <div className="project-grid">
+                  {items.map((project) => {
+                    const primaryLink = project.links[0];
+                    const projectNumber = profileContent.projects.findIndex((item) => item.slug === project.slug) + 1;
+                    return <article className="project-card" id={`project-${project.slug}`} key={project.slug}>
+                      <a href={projectHref(primaryLink.href)} className="project-visual" aria-label={`${primaryLink.label}: ${project.title}`}>
+                        {project.image ? <img src={project.image} alt="" loading="lazy" /> : <span>{String(projectNumber).padStart(2, "0")}</span>}
+                        <div className="project-number">{String(projectNumber).padStart(2, "0")}</div><div className="project-open"><Arrow /></div>
+                      </a>
+                      <div className="project-meta">
+                        <div><h3>{project.title}</h3><p>{plainText(project.description)}</p></div>
+                        <ul>{project.stack.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ul>
+                      </div>
+                      <details className="project-notes">
+                        <summary><span>Project notes</span><span aria-hidden="true">+</span></summary>
+                        <div className="project-notes-body">
+                          <div><span className="detail-label">Why it matters</span><p>{plainText(project.impact)}</p></div>
+                          <div><span className="detail-label">Full stack</span><div className="tag-cloud">{project.stack.map((item) => <span key={item}>{item}</span>)}</div></div>
+                          <div><span className="detail-label">Links</span><div className="project-links">{project.links.map((link) => <a key={link.label} href={projectHref(link.href)}>{link.label} <Arrow /></a>)}</div></div>
+                          {project.relatedLinks?.length ? <div><span className="detail-label">{project.slug === "portfolio-site" ? "All five portfolio views" : "Related"}</span><div className="related-links">{project.relatedLinks.map((link) => <a key={link.href} href={projectHref(link.href)}><strong>{link.label}</strong><span>{link.description}</span><Arrow /></a>)}</div></div> : null}
+                        </div>
+                      </details>
+                    </article>;
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
-          {projects.length === 0 && <p className="empty-state">No projects match that filter yet.</p>}
+          {visibleCount === 0 && <p className="empty-state">No projects match that filter yet.</p>}
         </section>
 
         <section id="experience" className="experience section-pad">

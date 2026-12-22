@@ -1,18 +1,29 @@
 import { libraryCatalog } from "@jagger-ui/content/libraryCatalog";
 import { SITE_URLS, docsUrl, papersUrl } from "@jagger-ui/urls";
-import type { ProjectEntry } from "../../types/content";
+import { profileContent } from "../../content/profile";
+import type {
+  ProjectCategory,
+  ProjectCategoryMeta,
+  ProjectEntry,
+} from "../../types/content";
 import { clean, projects, views } from "./content";
 
-export const categories = [
-  { id: "all", label: "All work" },
-  { id: "languages", label: "Languages" },
-  { id: "systems", label: "Systems" },
-  { id: "play", label: "Play" },
-  { id: "interfaces", label: "Interfaces" },
-] as const;
+export type CategoryId = "all" | ProjectCategory;
+export type { ProjectCategory, ProjectCategoryMeta };
 
-export type CategoryId = (typeof categories)[number]["id"];
-export type ProjectCategory = Exclude<CategoryId, "all">;
+export const categories: readonly {
+  id: CategoryId;
+  label: string;
+  description?: string;
+}[] = [
+  { id: "all", label: "All work" },
+  ...profileContent.projectCategories.map(({ id, label, description }) => ({
+    id,
+    label,
+    description,
+  })),
+];
+
 export type ProjectResource = {
   kind:
     | "demo"
@@ -27,29 +38,20 @@ export type ProjectResource = {
   href: string;
 };
 
-const projectCategories: Record<string, ProjectCategory> = {
-  "erdos-558": "languages",
-  "nfl-rulebook-verification": "languages",
-  ojaml: "languages",
-  jaggerscript: "languages",
-  chains: "languages",
-  pipsnet: "systems",
-  "aixc-compressor": "systems",
-  risk: "systems",
-  rengine: "systems",
-  "tsxlight-renderer": "systems",
-  hearth: "systems",
-  "boss-rush": "play",
-  "genetic-ts": "play",
-  "jagger-games": "play",
-  "random-arena": "play",
-  liveboard: "interfaces",
-  jetstream: "interfaces",
-  "portfolio-site": "interfaces",
-};
-
 export function categoryFor(project: ProjectEntry): ProjectCategory {
-  return projectCategories[project.slug] ?? "systems";
+  return project.category;
+}
+
+export function groupProjectsByCategory(items: ProjectEntry[]): {
+  meta: ProjectCategoryMeta;
+  projects: ProjectEntry[];
+}[] {
+  return profileContent.projectCategories
+    .map((meta) => ({
+      meta,
+      projects: items.filter((project) => project.category === meta.id),
+    }))
+    .filter((group) => group.projects.length > 0);
 }
 
 function extractPaperSlug(href: string): string | null {

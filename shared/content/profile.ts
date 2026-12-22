@@ -25,7 +25,7 @@ import portfolioPreview from "../../frontend/src/assets/portfolio-preview.jpg";
 import renginePreview from "../../frontend/src/assets/rengine-preview.jpg";
 import riskPreview from "../../frontend/src/assets/risk-preview.jpg";
 import tsxlightRendererPreview from "../../frontend/src/assets/tsxlight-renderer-preview.jpg";
-import type { ProfileContent } from "../types/content";
+import type { ProfileContent, ProjectCategoryMeta } from "../types/content";
 
 
 const _viteEnv: Record<string, string | undefined> =
@@ -83,6 +83,24 @@ const FINANCE_URL = _siteUrl("VITE_FINANCE_URL", 5184, "https://finance.jaggerbr
 const INTERACTIVE3D_URL = _siteUrl("VITE_INTERACTIVE3D_URL", 5185, "https://interactive3d.jaggerbrulato.com");
 
 export const headshotAsset = headshotImage;
+
+export const projectCategories: ProjectCategoryMeta[] = [
+  {
+    id: "research",
+    label: "Research",
+    description: "Formal proofs, AI/ML, compression, quant, and audio DSP."
+  },
+  {
+    id: "systems",
+    label: "Systems",
+    description: "Compilers, runtimes, libraries, and full-stack products."
+  },
+  {
+    id: "play",
+    label: "Play",
+    description: "Games, engines, and interactive simulations."
+  }
+];
 
 export const profileContent: ProfileContent = {
   name: "Jagger Brulato",
@@ -809,10 +827,12 @@ export const profileContent: ProfileContent = {
       ]
     }
   ],
+  projectCategories,
   projects: [
     {
       slug: "erdos-558",
       title: "Erdős Problem #558",
+      category: "research",
       description:
         "A self-contained, kernel-checked **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #558** on multicolor bipartite Ramsey numbers R_k(K_{s,t})—matching Google DeepMind's **FormalConjectures/ErdosProblems/558.lean** verbatim by `rfl` across **13 modules with 0 `sorry`, 0 `native_decide`, and strictly standard axioms**.",
       impact:
@@ -841,6 +861,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "nfl-rulebook-verification",
       title: "NFL Rulebook Verification",
+      category: "research",
       description:
         "A complete machine-checked formalization and adversarial audit of the **2026 Official Playing Rules of the National Football League** in pure **Lean 4.37.1**—covering **19/19 Rules, 116/116 Sections, and 348/348 Articles** across **18,389 lines and 571 theorems with zero `sorry` and zero `axiom`**.",
       impact:
@@ -870,6 +891,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "ojaml",
       title: "OJaml",
+      category: "systems",
       description:
         "An OCaml-inspired language and compiler built end to end in TypeScript with **lexing, recursive-descent parsing, Hindley-Milner-style inference, polymorphic functions, signature-checked modules, structural patterns, polymorphic collections, ADTs, records, tuples, and WebAssembly emission**.",
       impact:
@@ -915,6 +937,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "boss-rush",
       title: "Boss Rush",
+      category: "play",
       description:
         "A 1–4 player cooperative bullet-hell roguelike in Godot 4.5 featuring **rotatable 2.5D arenas, 19 playable classes, 56 procedural dungeons, 65 multi-phase bosses, 809 items, player-hosted ENet co-op, and an auto-synced 1,145-page encyclopedia**.",
       impact:
@@ -946,6 +969,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "pipsnet",
       title: "PipsNet",
+      category: "research",
       description:
         "A browser-native neuro-symbolic solver and live training lab for NYT Pips built around a **zero-dependency 15.4K-parameter recurrent Graph Neural Network (~30 KB int16), live Neural Vision belief overlays, head-to-head solver races, and configurable 4.6K–55.9K model training in a Web Worker**.",
       impact:
@@ -975,6 +999,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "risk",
       title: "Risk",
+      category: "research",
       description:
         "A browser-native quantitative research and paper trading terminal built around a **62-indicator WebAssembly engine, 24 composable strategies, strictly causal walk-forward forecasting, an interactive live-chart replay simulator, and real-time OCO bracket execution**.",
       impact:
@@ -1008,6 +1033,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "liveboard",
       title: "LiveBoard",
+      category: "systems",
       description:
         "A distributed collaborative whiteboard with **realtime sync, Redis-backed fanout, durable PostgreSQL canvas state, transient drag/style previews, shared undo/redo history, live cursors, presence indicators, file management, access control, grouping, transforms, text styling, and infinite-canvas navigation**.",
       impact:
@@ -1054,6 +1080,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "hearth",
       title: "Hearth",
+      category: "research",
       description:
         "A Max for Live warm-saturation device with **GenExpr DSP, adaptive tone control, anti-aliased tube drive, flux memory, and transient bloom**.",
       impact:
@@ -1087,6 +1114,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "jaggerscript",
       title: "JaggerScript",
+      category: "systems",
       description:
         "A small typed scripting language with **classes, constructors, scoped member access, control flow, object allocation, and a browser-runnable interpreter**.",
       impact:
@@ -1117,6 +1145,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "aixc-compressor",
       title: "AIXC Compressor",
+      category: "research",
       description:
         "A deterministic predictor-based text compression format with **packed hit/miss streams, residual coding, manifest hashing, and multiple predictor backends**.",
       impact:
@@ -1148,6 +1177,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "genetic-ts",
       title: "Genetic Algorithms in TypeScript",
+      category: "play",
       description:
         "An interactive simulation where a **genetic algorithm** learns the launch velocity needed to hit a target under changing gravity, wind, mutation, and population settings.",
       impact:
@@ -1181,6 +1211,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "jagger-games",
       title: "Jagger Games",
+      category: "play",
       description:
         "A collection of browser games: **Jordle**, **Jolor**, **Jinx**, **Judoku**, and **Jigsaw** are daily puzzles, while **Domes** is a standalone two-player strategy game.",
       impact:
@@ -1249,6 +1280,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "tsxlight-renderer",
       title: "TSXLight Renderer",
+      category: "systems",
       description:
         "A proof-of-concept TSX rendering engine for web and Electron apps, built around a **custom JSX factory**, server-managed component trees, and socket-triggered callbacks.",
       impact:
@@ -1281,6 +1313,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "rengine",
       title: "Rengine",
+      category: "play",
       description:
         "A small rendering and game engine experiment with **scenes, entities, transform hierarchies, animation loops, and switchable canvas or React output**.",
       impact:
@@ -1310,6 +1343,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "portfolio-site",
       title: "Portfolio Views",
+      category: "systems",
       description:
         "Five different portfolio frontends — including this one — all powered by one shared TypeScript data model, alongside **embedded live demos, technical papers, documentation, and six daily games**.",
       impact:
@@ -1375,6 +1409,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "jetstream",
       title: "JetStream",
+      category: "systems",
       description:
         "A production-oriented weather app that uses **Open-Meteo data**, a React/Vite dashboard, a NestJS backend-for-frontend, and an installable PWA shell.",
       impact:
@@ -1404,6 +1439,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "random-arena",
       title: "Random Arena",
+      category: "play",
       description:
         "A frontend-only daily prediction game built around **deterministic, perfectly elastic 2D ball fights**, seed-driven matchups, distinct fighter kits, rotating weapons, projectiles, particles, and interactive arena hazards.",
       impact:
@@ -1434,6 +1470,7 @@ export const profileContent: ProfileContent = {
     {
       slug: "chains",
       title: "Chains",
+      category: "systems",
       description:
         "A TypeScript monadic pattern for wrapping a value, composing transformations over it, changing output types, and layering side behaviors like history or undo on top.",
       impact:

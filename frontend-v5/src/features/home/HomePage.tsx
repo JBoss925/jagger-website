@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import ExperienceCard from "../../components/ExperienceCard";
 import MasonryGrid from "../../components/MasonryGrid";
@@ -8,6 +8,7 @@ import SectionShell from "../../components/SectionShell";
 import SiteNavigation from "../../components/SiteNavigation";
 import SkillClusterCard from "../../components/SkillClusterCard";
 import { profileContent, headshotAsset } from "../../content/profile";
+import type { ProjectCategory } from "../../types/content";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useSectionSpy } from "../../hooks/useSectionSpy";
@@ -31,9 +32,6 @@ const heroQuickLinkLabels = ["GitHub", "LinkedIn", "Resume", "Email"];
 const heroQuickLinks = heroQuickLinkLabels
   .map((label) => profileContent.links.find((link) => link.label === label))
   .filter((link): link is (typeof profileContent.links)[number] => Boolean(link));
-const wideProjectIndexes = profileContent.projects.flatMap((project, index) =>
-  project.slug === "jagger-games" || project.slug === "portfolio-site" ? [index] : []
-);
 
 function isLocalHost(): boolean {
   if (import.meta.env.MODE === "test") return false;
@@ -76,6 +74,7 @@ function financeSiteHref() {
 
 function HomePage() {
   const location = useLocation();
+  const [activeProjectCategory, setActiveProjectCategory] = useState<"all" | ProjectCategory>("all");
   const prefersReducedMotion = usePrefersReducedMotion();
   const isCompactViewport = useMediaQuery("(max-width: 768px)");
   const useStaticScene =
@@ -409,17 +408,75 @@ function HomePage() {
           id="projects"
           eyebrow="Projects"
           title="The projects show how I build outside of work."
-          summary="They’re practical and technical: languages, parsers, runtimes, WebAssembly, games, simulations, compression, renderers, libraries, and backend utilities."
+          summary="Organized across Research, Systems, and Play: formal proofs, AI/ML, compilers, runtimes, full-stack products, games, and simulations."
         >
-          <MasonryGrid className="project-grid" wideItemIndexes={wideProjectIndexes}>
-            {profileContent.projects.map((project) => (
-              <ProjectCard
-                key={project.slug}
-                id={getProjectCardElementId(project)}
-                project={project}
-              />
-            ))}
-          </MasonryGrid>
+          <div className="project-category-filters" role="group" aria-label="Filter projects by category">
+            <button
+              type="button"
+              className={`project-category-filter${activeProjectCategory === "all" ? " is-active" : ""}`}
+              aria-pressed={activeProjectCategory === "all"}
+              onClick={() => setActiveProjectCategory("all")}
+            >
+              <span>All</span>
+              <em>{profileContent.projects.length}</em>
+            </button>
+            {profileContent.projectCategories.map((cat) => {
+              const count = profileContent.projects.filter((p) => p.category === cat.id).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`project-category-filter${activeProjectCategory === cat.id ? " is-active" : ""}`}
+                  aria-pressed={activeProjectCategory === cat.id}
+                  onClick={() => setActiveProjectCategory(cat.id)}
+                >
+                  <span>{cat.label}</span>
+                  <em>{count}</em>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="project-category-groups">
+            {profileContent.projectCategories
+              .filter((cat) => activeProjectCategory === "all" || cat.id === activeProjectCategory)
+              .map((cat) => {
+                const groupProjects = profileContent.projects.filter(
+                  (project) => project.category === cat.id
+                );
+                const groupWideIndexes = groupProjects.flatMap((project, index) =>
+                  project.slug === "jagger-games" || project.slug === "portfolio-site"
+                    ? [index]
+                    : []
+                );
+                return (
+                  <section
+                    key={cat.id}
+                    className="project-category-group"
+                    aria-labelledby={`v5-project-cat-${cat.id}`}
+                  >
+                    <header className="project-category-group__header">
+                      <div className="project-category-group__title-row">
+                        <h3 id={`v5-project-cat-${cat.id}`}>{cat.label}</h3>
+                        <span className="project-category-group__count">
+                          {String(groupProjects.length).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <p>{cat.description}</p>
+                    </header>
+                    <MasonryGrid className="project-grid" wideItemIndexes={groupWideIndexes}>
+                      {groupProjects.map((project) => (
+                        <ProjectCard
+                          key={project.slug}
+                          id={getProjectCardElementId(project)}
+                          project={project}
+                        />
+                      ))}
+                    </MasonryGrid>
+                  </section>
+                );
+              })}
+          </div>
         </SectionShell>
 
         <SectionShell

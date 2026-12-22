@@ -1,1 +1,1 @@
-export { headshotAsset, profileContent } from "../../../shared/content/profile";
+export { headshotAsset, profileContent, projectCategories } from "../../../shared/content/profile";

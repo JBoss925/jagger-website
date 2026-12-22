@@ -10,15 +10,23 @@ import {
   getDemoHref,
   getWikiHref,
   getProjectResources,
+  groupProjectsByCategory,
 } from "./explorerModel";
 import { isEmbeddableDemo } from "./spatialModel";
 
 const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 
 describe("spatial explorer content model", () => {
-  it("keeps the complete shared inventory and assigns each project one usable category", () => {
+  it("keeps the complete shared inventory and assigns each project one of Research, Systems, or Play", () => {
     expect(filterProjects("", "all")).toEqual(projects);
     expect(projects).toHaveLength(18);
+    expect(categories.map((c) => c.id)).toEqual([
+      "all",
+      "research",
+      "systems",
+      "play",
+    ]);
+
     const categorized = categories
       .filter((item) => item.id !== "all")
       .flatMap((category) => filterProjects("", category.id));
@@ -26,25 +34,65 @@ describe("spatial explorer content model", () => {
       projects.length,
     );
     expect(categorized).toHaveLength(projects.length);
-    expect(categoryFor(project("erdos-558"))).toBe("languages");
-    expect(categoryFor(project("nfl-rulebook-verification"))).toBe("languages");
-    expect(categoryFor(project("hearth"))).toBe("systems");
-    expect(categoryFor(project("risk"))).toBe("systems");
-    expect(categoryFor(project("pipsnet"))).toBe("systems");
+
+    const groups = groupProjectsByCategory(projects);
+    expect(groups.map((g) => [g.meta.id, g.projects.length])).toEqual([
+      ["research", 6],
+      ["systems", 7],
+      ["play", 5],
+    ]);
+
+    expect(filterProjects("", "research").map((item) => item.slug)).toEqual([
+      "erdos-558",
+      "nfl-rulebook-verification",
+      "pipsnet",
+      "risk",
+      "hearth",
+      "aixc-compressor",
+    ]);
+    expect(filterProjects("", "systems").map((item) => item.slug)).toEqual([
+      "ojaml",
+      "liveboard",
+      "jaggerscript",
+      "tsxlight-renderer",
+      "portfolio-site",
+      "jetstream",
+      "chains",
+    ]);
+    expect(filterProjects("", "play").map((item) => item.slug)).toEqual([
+      "boss-rush",
+      "genetic-ts",
+      "jagger-games",
+      "rengine",
+      "random-arena",
+    ]);
+
+    expect(categoryFor(project("erdos-558"))).toBe("research");
+    expect(categoryFor(project("nfl-rulebook-verification"))).toBe("research");
+    expect(categoryFor(project("hearth"))).toBe("research");
+    expect(categoryFor(project("risk"))).toBe("research");
+    expect(categoryFor(project("pipsnet"))).toBe("research");
+    expect(categoryFor(project("aixc-compressor"))).toBe("research");
+    expect(categoryFor(project("ojaml"))).toBe("systems");
     expect(categoryFor(project("boss-rush"))).toBe("play");
     expect(categoryFor(project("genetic-ts"))).toBe("play");
+    expect(categoryFor(project("rengine"))).toBe("play");
   });
 
   it("finds engineering details and game names while combining category and query", () => {
     expect(
-      filterProjects("  WebAssembly  ", "languages").map((item) => item.slug),
+      filterProjects("  WebAssembly  ", "systems").map((item) => item.slug),
     ).toContain("ojaml");
     expect(filterProjects("jigsaw", "play").map((item) => item.slug)).toEqual([
       "jagger-games",
     ]);
     expect(
-      filterProjects("Monaco TypeScript", "languages").map((item) => item.slug),
-    ).toEqual(["ojaml", "jaggerscript"]);
+      filterProjects("Monaco TypeScript", "systems").map((item) => item.slug),
+    ).toEqual(["ojaml", "jaggerscript", "portfolio-site"]);
+    expect(filterProjects("Lean 4", "research").map((item) => item.slug)).toEqual([
+      "erdos-558",
+      "nfl-rulebook-verification",
+    ]);
     expect(filterProjects("jigsaw", "systems")).toEqual([]);
     expect(filterProjects("unfindable-92731", "all")).toEqual([]);
   });

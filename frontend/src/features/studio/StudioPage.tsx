@@ -696,23 +696,33 @@ export default function StudioPage() {
               role="group"
               aria-label="Project categories"
             >
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={category === c.id}
-                  onClick={() => handleCategoryChange(c.id)}
-                >
-                  {c.label}
-                </button>
-              ))}
+              {categories.map((c) => {
+                const count =
+                  c.id === "all"
+                    ? projects.length
+                    : projects.filter((p) => p.category === c.id).length;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={category === c.id}
+                    onClick={() => handleCategoryChange(c.id)}
+                  >
+                    <span>{c.label}</span>
+                    <span className="spatial-categories__count">{count}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
           <p className="spatial-hero__desc">
             {hoveredItem
               ? (hoveredItem.hoverDescription ?? hoveredItem.subtitle)
-              : sectionConfig.description}
+              : section === "projects" && category !== "all"
+                ? (categories.find((c) => c.id === category)?.description ??
+                  sectionConfig.description)
+                : sectionConfig.description}
           </p>
         </section>
 

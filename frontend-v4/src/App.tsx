@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { profileContent } from "../../shared/content/profile";
-import type { ProjectEntry } from "../../shared/types/content";
+import type { ProjectCategory, ProjectEntry } from "../../shared/types/content";
 
 type TradingViewWidgetProps = {
   script: string;
@@ -47,7 +47,7 @@ const projectCodes: Record<string, string> = {
   risk: "RISK",
   hearth: "HRTH",
   jaggerscript: "JSGR",
-  "genetic-learners": "GENE",
+  "genetic-ts": "GENE",
   "jagger-games": "PLAY",
   jetstream: "JET",
   rengine: "RNDR",
@@ -196,8 +196,22 @@ function MarketClock() {
 function App() {
   const [activeSymbol, setActiveSymbol] = useState("NASDAQ:AAPL");
   const [interval, setInterval] = useState("D");
+  const [activeSector, setActiveSector] = useState<"all" | ProjectCategory>("all");
   const [selectedProject, setSelectedProject] = useState(profileContent.projects[0]);
   const symbolMeta = marketSymbols.find((item) => item.symbol === activeSymbol) ?? marketSymbols[0];
+  const visibleSectors = useMemo(
+    () =>
+      profileContent.projectCategories
+        .filter((cat) => activeSector === "all" || cat.id === activeSector)
+        .map((cat) => ({
+          cat,
+          items: profileContent.projects.filter((project) => project.category === cat.id)
+        })),
+    [activeSector]
+  );
+  const selectedCategoryMeta =
+    profileContent.projectCategories.find((cat) => cat.id === selectedProject.category) ??
+    profileContent.projectCategories[0];
 
   const chartConfig = useMemo(() => ({
     autosize: true,
@@ -275,15 +289,43 @@ function App() {
         </section>
 
         <section className="research-grid" id="research">
-          <div className="section-bar"><div><span>02</span><h2>Engineering Research Ledger</h2></div><p>Projects are presented as coverage instruments. Values below are portfolio information—not securities or trade recommendations.</p></div>
+          <div className="section-bar"><div><span>02</span><h2>Engineering Research Ledger</h2></div><p>Projects are grouped by sector (Research · Systems · Play) and presented as coverage instruments—portfolio information, not securities or trade recommendations.</p></div>
+          <div className="sector-filters" role="group" aria-label="Filter projects by sector">
+            <button type="button" className={activeSector === "all" ? "active" : ""} onClick={() => setActiveSector("all")}>ALL SECTORS <em>{profileContent.projects.length}</em></button>
+            {profileContent.projectCategories.map((cat) => {
+              const count = profileContent.projects.filter((p) => p.category === cat.id).length;
+              return (
+                <button
+                  type="button"
+                  key={cat.id}
+                  className={activeSector === cat.id ? "active" : ""}
+                  onClick={() => {
+                    setActiveSector(cat.id);
+                    const firstInSector = profileContent.projects.find((p) => p.category === cat.id);
+                    if (firstInSector && selectedProject.category !== cat.id) setSelectedProject(firstInSector);
+                  }}
+                >
+                  {cat.label.toUpperCase()} <em>{count}</em>
+                </button>
+              );
+            })}
+          </div>
           <div className="research-table panel">
             <div className="table-head"><span>SYMBOL</span><span>ASSET / PRODUCT</span><span>CORE THESIS</span><span>STACK</span><span>ACTION</span></div>
-            {profileContent.projects.map((project) => <button className={selectedProject.slug === project.slug ? "active" : ""} key={project.slug} onClick={() => setSelectedProject(project)}><strong>{projectCode(project)}</strong><span>{project.title}</span><span>{clean(project.description)}</span><span>{project.stack.slice(0, 3).join(" · ")}</span><em>OPEN ↗</em></button>)}
+            {visibleSectors.map(({ cat, items }) => (
+              <div className="sector-group" key={cat.id}>
+                <div className="sector-divider">
+                  <span>SECTOR // {cat.label.toUpperCase()}</span>
+                  <small>{String(items.length).padStart(2, "0")} INSTRUMENTS · {cat.description}</small>
+                </div>
+                {items.map((project) => <button className={selectedProject.slug === project.slug ? "active" : ""} key={project.slug} onClick={() => setSelectedProject(project)}><strong>{projectCode(project)}</strong><span>{project.title}</span><span>{clean(project.description)}</span><span>{project.stack.slice(0, 3).join(" · ")}</span><em>OPEN ↗</em></button>)}
+              </div>
+            ))}
           </div>
           <aside className="research-note panel">
-            <header><span>RESEARCH NOTE</span><small>{projectCode(selectedProject)} / ACTIVE</small></header>
+            <header><span>RESEARCH NOTE</span><small>{projectCode(selectedProject)} / {selectedCategoryMeta.label.toUpperCase()}</small></header>
             <div className="research-code">{projectCode(selectedProject)}</div><h3>{selectedProject.title}</h3><p>{clean(selectedProject.impact)}</p>
-            <dl><dt>Technology</dt><dd>{selectedProject.stack.join(" · ")}</dd><dt>Coverage</dt><dd>{selectedProject.icon ?? "software / systems"}</dd></dl>
+            <dl><dt>Sector</dt><dd>{selectedCategoryMeta.label}</dd><dt>Technology</dt><dd>{selectedProject.stack.join(" · ")}</dd><dt>Coverage</dt><dd>{selectedProject.icon ?? "software / systems"}</dd></dl>
             {selectedProject.relatedLinks?.length ? <div className="research-related"><span>{selectedProject.slug === "portfolio-site" ? "FIVE PORTFOLIO VIEWS" : "RELATED INSTRUMENTS"}</span>{selectedProject.relatedLinks.map((link) => <a key={link.href} href={externalHref(link.href)} target="_blank" rel="noreferrer"><strong>{link.label}</strong><small>{link.description}</small><em>↗</em></a>)}</div> : null}
             <div className="research-links">{selectedProject.links.map((link) => <a key={link.label} href={externalHref(link.href)}>{link.label}<span>↗</span></a>)}</div>
           </aside>

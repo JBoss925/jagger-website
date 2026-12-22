@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { profileContent } from "../../shared/content/profile";
-import type { ExperienceEntry, ProjectEntry } from "../../shared/types/content";
+import type { ExperienceEntry, ProjectCategory, ProjectEntry } from "../../shared/types/content";
 
 const projectMeta: Record<string, { type: string; language: string; status: string; ext: string }> = {
   "erdos-558": { type: "formal math", language: "Lean 4 / Mathlib", status: "active", ext: "lean" },
@@ -12,7 +12,7 @@ const projectMeta: Record<string, { type: string; language: string; status: stri
   risk: { type: "quant terminal", language: "AssemblyScript / WASM", status: "active", ext: "wasm" },
   hearth: { type: "audio DSP", language: "GenExpr", status: "released", ext: "gen" },
   jaggerscript: { type: "language", language: "TypeScript", status: "stable", ext: "ts" },
-  "genetic-learners": { type: "simulation", language: "TypeScript", status: "stable", ext: "ts" },
+  "genetic-ts": { type: "simulation", language: "TypeScript", status: "stable", ext: "ts" },
   "jagger-games": { type: "games", language: "TypeScript", status: "active", ext: "ts" },
   jetstream: { type: "application", language: "TypeScript", status: "stable", ext: "ts" },
   rengine: { type: "renderer", language: "TypeScript", status: "experiment", ext: "ts" },
@@ -122,10 +122,37 @@ function ProjectTable({ projects }: { projects: ProjectEntry[] }) {
 }
 
 function Projects() {
+  const [activeCategory, setActiveCategory] = useState<"all" | ProjectCategory>("all");
+  const visibleGroups = profileContent.projectCategories
+    .filter((cat) => activeCategory === "all" || cat.id === activeCategory)
+    .map((cat) => ({
+      cat,
+      items: profileContent.projects.filter((project) => project.category === cat.id)
+    }));
   const [selected, setSelected] = useState(profileContent.projects[0]);
+  const fallbackProject = visibleGroups[0]?.items[0] ?? profileContent.projects[0];
+  const inspected = visibleGroups.some((g) => g.items.some((p) => p.slug === selected.slug)) ? selected : fallbackProject;
+
   return <Document title="projects/README.md"><div className="plain-doc"><p className="path">~/jagger/projects/README.md</p><div className="title-row"><h1><i>#</i> Projects / {profileContent.projects.length}</h1><span>j / k to inspect</span></div>
-    <div onMouseLeave={() => setSelected(profileContent.projects[0])}><ProjectTableInteractive projects={profileContent.projects} onSelect={setSelected} /></div>
-    <div className="hover-inspector"><span>› {selected.title}</span><p>{clean(selected.description)}</p><div>{selected.links.map((link) => <a key={link.label} href={externalize(link.href)}>{link.label.toLowerCase()} ↗</a>)}</div></div>
+    <div className="category-tabs" role="group" aria-label="Filter projects by category">
+      <button type="button" className={activeCategory === "all" ? "active" : ""} onClick={() => setActiveCategory("all")}>all <em>{profileContent.projects.length}</em></button>
+      {profileContent.projectCategories.map((cat) => {
+        const count = profileContent.projects.filter((p) => p.category === cat.id).length;
+        return <button type="button" key={cat.id} className={activeCategory === cat.id ? "active" : ""} onClick={() => setActiveCategory(cat.id)}>{cat.id}/ <em>{count}</em></button>;
+      })}
+    </div>
+    <div className="project-groups" onMouseLeave={() => setSelected(fallbackProject)}>
+      {visibleGroups.map(({ cat, items }) => (
+        <section className="project-group" key={cat.id} aria-labelledby={`editor-cat-${cat.id}`}>
+          <header className="project-group-head">
+            <h2 id={`editor-cat-${cat.id}`}><i>##</i> {cat.label.toLowerCase()}/ <span>({items.length})</span></h2>
+            <p>{cat.description}</p>
+          </header>
+          <ProjectTableInteractive projects={items} onSelect={setSelected} />
+        </section>
+      ))}
+    </div>
+    <div className="hover-inspector"><span>› {inspected.category}/{inspected.title}</span><p>{clean(inspected.description)}</p><div>{inspected.links.map((link) => <a key={link.label} href={externalize(link.href)}>{link.label.toLowerCase()} ↗</a>)}</div></div>
   </div></Document>;
 }
 
@@ -137,8 +164,8 @@ function ProjectDetail() {
   const { slug } = useParams(); const project = profileContent.projects.find((item) => item.slug === slug);
   if (!project) return <Navigate to="/projects" replace />;
   const meta = metaFor(project);
-  return <Document title={`projects/${project.slug}/README.md`}><div className="plain-doc detail-doc"><p className="path">projects/{project.slug}/README.md</p><h1><i>#</i> {project.title}</h1>
-    <dl className="metadata"><div><dt>type</dt><dd>{meta.type}</dd></div><div><dt>language</dt><dd>{meta.language}</dd></div><div><dt>status</dt><dd className="green">{meta.status}</dd></div></dl>
+  return <Document title={`projects/${project.category}/${project.slug}/README.md`}><div className="plain-doc detail-doc"><p className="path">projects/{project.category}/{project.slug}/README.md</p><h1><i>#</i> {project.title}</h1>
+    <dl className="metadata"><div><dt>category</dt><dd>{project.category}</dd></div><div><dt>type</dt><dd>{meta.type}</dd></div><div><dt>language</dt><dd>{meta.language}</dd></div><div><dt>status</dt><dd className="green">{meta.status}</dd></div></dl>
     <p className="project-lead">{clean(project.description)}</p>
     <Section title="interesting bits"><ul className="plus-list">{project.stack.slice(0, 9).map((item) => <li key={item}>+ {item}</li>)}</ul></Section>
     <Section title="why it matters"><p>{clean(project.impact)}</p></Section>
@@ -177,7 +204,14 @@ function Explorer({ close }: { close?: () => void }) {
   return <aside className="explorer"><div className="panel-title"><span>EXPLORER</span>{close && <button onClick={close}>×</button>}</div><div className="tree-root">JAGGER</div>
     <TreeGroup label="profile">{file("/", "md", "README.md")}{file("/focus", "md", "focus.md")}</TreeGroup>
     <TreeGroup label="experience">{file("/experience", "md", "README.md")}{profileContent.experience.map(j => file(`/experience/${j.slug}`, roleExt(j), `${j.company.toLowerCase().replaceAll(" ", "-")}.${roleExt(j)}`))}</TreeGroup>
-    <TreeGroup label="projects">{file("/projects", "md", "README.md")}{profileContent.projects.map(p => file(`/projects/${p.slug}`, metaFor(p).ext, `${p.slug}.${metaFor(p).ext}`))}</TreeGroup>
+    <TreeGroup label="projects">
+      {file("/projects", "md", "README.md")}
+      {profileContent.projectCategories.map((cat) => (
+        <TreeGroup key={cat.id} label={`${cat.id}/`}>
+          {profileContent.projects.filter((p) => p.category === cat.id).map((p) => file(`/projects/${p.slug}`, metaFor(p).ext, `${p.slug}.${metaFor(p).ext}`))}
+        </TreeGroup>
+      ))}
+    </TreeGroup>
     <TreeGroup label="reference">{file("/reference/stack", "json", "stack.json")}{file("/reference/principles", "md", "principles.md")}{file("/map", "map", "system-map.graph")}{file("/contact", "md", "contact.md")}</TreeGroup>
   </aside>;
 }

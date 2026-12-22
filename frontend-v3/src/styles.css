@@ -103,8 +103,14 @@ img { display: block; max-width: 100%; }
 .section-heading .section-index { margin: 0 0 20px; }
 .section-note { max-width: 600px; margin: 24px 0 0; color: rgba(20,21,19,.6); font-size: 13px; line-height: 1.6; }
 .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
-.filters button { border: 1px solid var(--rule); background: transparent; border-radius: 100px; padding: 9px 15px; font-size: 11px; cursor: pointer; transition: .2s; }
+.filters button { border: 1px solid var(--rule); background: transparent; border-radius: 100px; padding: 9px 15px; font-size: 11px; cursor: pointer; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
 .filters button:hover, .filters button.active { color: var(--paper); background: var(--ink); }
+.filter-count { font-family: "DM Mono"; font-size: 9px; opacity: .62; }
+.work-chapters { display: grid; gap: 92px; }
+.work-chapter-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 30px; padding-bottom: 18px; margin-bottom: 34px; border-bottom: 1px solid var(--ink); }
+.work-chapter-index { display: block; font-family: "DM Mono"; font-size: 10px; letter-spacing: .1em; color: rgba(20,21,19,.55); margin-bottom: 6px; }
+.work-chapter-head h3 { margin: 0; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.04em; line-height: 1; }
+.work-chapter-head p { margin: 0; max-width: 460px; font-size: 13px; line-height: 1.55; color: rgba(20,21,19,.62); }
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 74px 24px; }
 .project-card:nth-child(4n + 2) .project-visual { background: #c7ddfa; }
 .project-card:nth-child(4n + 3) .project-visual { background: #ffc4a5; }
