@@ -855,7 +855,7 @@ export const profileContent: ProfileContent = {
       image: erdos558Preview,
       links: [
         { label: "Open Paper", href: `${PAPERS_URL}/erdos-558` },
-        { label: "Source", href: "https://github.com/JBoss925/erdos-558" }
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/558" }
       ]
     },
     {
