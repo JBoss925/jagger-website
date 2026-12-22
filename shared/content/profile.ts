@@ -10,6 +10,7 @@ import palmettoLogo from "../../frontend/src/assets/company-logos/palmetto.svg";
 import redVenturesLogo from "../../frontend/src/assets/company-logos/red-ventures.webp";
 import velocitorLogo from "../../frontend/src/assets/company-logos/velocitor.png";
 import compressorPreview from "../../frontend/src/assets/compressor-preview.svg";
+import erdos273Preview from "../../frontend/src/assets/erdos-273-preview.svg";
 import erdos558Preview from "../../frontend/src/assets/erdos-558-preview.svg";
 import geneticPreview from "../../frontend/src/assets/genetic-preview.jpg";
 import hearthPreview from "../../frontend/src/assets/hearth-preview.jpg";
@@ -829,6 +830,34 @@ export const profileContent: ProfileContent = {
   ],
   projectCategories,
   projects: [
+    {
+      slug: "erdos-273",
+      title: "Erdős Problem #273",
+      category: "research",
+      description:
+        "A self-contained, pure-kernel **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #273** on covering systems with distinct moduli p − 1 (p ≥ 5 prime)—matching DeepMind's **FormalConjectures/ErdosProblems/273.lean** by `rfl` across **4 modules (4,580 LOC, 153 theorems, 0 `sorry`, 0 `native_decide`)**.",
+      impact:
+        "Formally proves and kernel-verifies the complete harder half (System O): a 432-congruence, 17-smooth strict covering system of ℤ with lcm = 15,437,822,400 and max prime 121,080,961 certified in 52 seconds by a 1,880-node CoverTree and 432 GMP Pratt primality proofs, plus an immediate 433-congruence covering system strictly avoiding p = 5—alongside exact BBMST distortion feasibility, the P⁺(q) Zero-Cross-Term Partition, and the Parity Conservation Law S_O + ½ S_E ≤ S_all(P) governing full joint #273.",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Number Theory",
+        "Covering Systems",
+        "Theorem Proving",
+        "Pratt Certificates",
+        "BBMST Distortion",
+        "Dependent Types",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos273Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-273` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/273" }
+      ]
+    },
     {
       slug: "erdos-558",
       title: "Erdős Problem #558",

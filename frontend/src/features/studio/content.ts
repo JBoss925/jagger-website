@@ -3,6 +3,8 @@ import { profileContent } from "../../content/profile";
 export const projects = profileContent.projects;
 export const clean = (text: string) => text.replace(/\*\*/g, "");
 export const summaries: Record<string, string> = {
+  "erdos-273":
+    "Lean 4.35.0 + Mathlib formalization of Erdős Problem #273: kernel-verified 432-congruence System O breakthrough (lcm 15.4B in 52s), 433-congruence no-p=5 theorem, and BBMST parity conservation.",
   "erdos-558":
     "Lean 4.35.0 + Mathlib formalization of Erdős Problem #558 (13 modules, 0 sorry, rfl match to DeepMind 558.lean) plus 3 new Symmetric GH frontier records.",
   "nfl-rulebook-verification":

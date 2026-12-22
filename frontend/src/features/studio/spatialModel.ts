@@ -41,7 +41,8 @@ export function sectionForProjectSlug(slug: string): ProjectCategory {
 }
 
 export type FormationKind =
-  // 18 bespoke content-driven project formations
+  // 19 bespoke content-driven project formations
+  | "erdos-covering-tree"
   | "erdos-ramsey-graph"
   | "nfl-rulebook-goalpost"
   | "ojaml-compiler"
@@ -254,6 +255,7 @@ export function isEmbeddableDemo(href: string | undefined): boolean {
 }
 
 const PROJECT_FORMATION: Record<string, FormationKind> = {
+  "erdos-273": "erdos-covering-tree",
   "erdos-558": "erdos-ramsey-graph",
   "nfl-rulebook-verification": "nfl-rulebook-goalpost",
   ojaml: "ojaml-compiler",
@@ -290,6 +292,12 @@ const EXPERIENCE_FORMATION: Record<string, FormationKind> = {
 
 // Richer jewel-pastel triads (deep structural anchor + saturated primary + pearl-tinted light)
 const PASTEL_PALETTES: Record<string, PaletteSpec> = {
+  "erdos-273": {
+    primary: "#0d9488",
+    deep: "#115e59",
+    light: "#ccfbf1",
+    glow: "#2dd4bf",
+  },
   "erdos-558": {
     primary: "#6346d4",
     deep: "#3b2291",

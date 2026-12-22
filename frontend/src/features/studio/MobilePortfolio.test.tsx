@@ -53,9 +53,9 @@ describe("MobilePortfolio top-level Research / Systems / Play navigation", () =>
     expect(onSectionChange).toHaveBeenCalledWith("play");
   });
 
-  it("renders exact project counts in Research (6), Systems (7), and Play (5)", () => {
+  it("renders exact project counts in Research (7), Systems (7), and Play (5)", () => {
     const { container: researchContainer } = renderMobileSection("research");
-    expect(researchContainer.querySelectorAll(".mobile-card")).toHaveLength(6);
+    expect(researchContainer.querySelectorAll(".mobile-card")).toHaveLength(7);
 
     const { container: systemsContainer } = renderMobileSection("systems");
     expect(systemsContainer.querySelectorAll(".mobile-card")).toHaveLength(7);

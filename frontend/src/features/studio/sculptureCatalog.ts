@@ -25,6 +25,7 @@ import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
 import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
 import { VARIANTS_ERDOS_558 } from "./sculptureVariantsErdos558";
+import { VARIANTS_ERDOS_273 } from "./sculptureVariantsErdos273";
 import { PAST_VARIANTS } from "./sculpturePastVariants";
 
 export type ExhibitEra =
@@ -87,6 +88,7 @@ const ALL_VARIANT_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_PIPSNET,
   ...VARIANTS_NFL_RULEBOOK,
   ...VARIANTS_ERDOS_558,
+  ...VARIANTS_ERDOS_273,
   ...PAST_VARIANTS,
 };
 
@@ -879,8 +881,49 @@ const RAW_GROUPS: RawGroupSpec[] = [
   },
 
   // ==========================================================================
-  // PROJECTS (18 projects)
+  // PROJECTS (19 projects)
   // ==========================================================================
+  {
+    id: "proj-erdos-273",
+    title: "Erdős Problem #273",
+    subtitle: "Lean 4 Verified System O Covering Breakthrough & Parity Conservation",
+    sectionLabel: "Projects",
+    formation: "erdos-covering-tree",
+    itemSlug: "erdos-273",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "erdos-covering-tree-clock",
+        name: "Modular Calendar Clockwork Ring + 3-Way Adaptive CoverTree Spire + Emerald Lean 4 Proof Seal",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Branching luminous teal-and-amber decision tree hovering above a 12-tick colorful modular calendar ring beside a floating green verification checkmark shield",
+        councilScore: "9.5/10 Read · 9.4/10 Craft",
+        notes: "Unmistakable covering-system + pure-kernel proof silhouette: a 3-way adaptive CoverTree branching into terminal residue leaves above a 12-day repeating modular clock ring, paired with the signature floating emerald Lean 4 proof seal.",
+        variantKey: "erdos-covering-tree-clock",
+      },
+      {
+        id: "erdos-parity-prism",
+        name: "Even/Odd Parity Split Prism (System O Teal vs System E Amber)",
+        era: "Contender A",
+        blindGuess: "Dual crystalline clusters in teal and gold separated by a vertical pearl-and-slate parity divider wall",
+        councilScore: "9.0/10 Read · 8.9/10 Craft",
+        notes: "Visualizes the exact Even/Odd parity split cleaving Erdős #273 into System O (verified 432-congruence teal crystal) and System E (amber crystal with 2× even-modulus boost).",
+        variantKey: "erdos-parity-prism",
+      },
+      {
+        id: "erdos-pratt-lattice",
+        name: "17-Smooth Pratt Prime Factor Pillars + Coral 1.72 Conservation Wall",
+        era: "Contender B",
+        blindGuess: "Seven stepped jewel-toned prime towers intersected by a glowing coral horizontal threshold ribbon above a dark plinth",
+        councilScore: "8.8/10 Read · 8.9/10 Craft",
+        notes: "Depicts the seven 17-smooth prime exponents (2⁶·3⁴·5²·7²·11·13·17) alongside the empirical 1.72 Parity Conservation closure wall.",
+        variantKey: "erdos-pratt-lattice",
+      },
+    ],
+  },
   {
     id: "proj-erdos-558",
     title: "Erdős Problem #558",

@@ -10,9 +10,9 @@ import { SECTIONS, getItemsForSection, type SectionId } from "./spatialModel";
 describe("CubeFormations dynamic mini-sculpture pool", () => {
   const sections: SectionId[] = ["experience", "research", "systems", "play", "about"];
 
-  it("exposes the five top-level tabs in Experience · Research · Systems · Play · About order with 6 / 7 / 5 projects", () => {
+  it("exposes the five top-level tabs in Experience · Research · Systems · Play · About order with 7 / 7 / 5 projects", () => {
     expect(SECTIONS.map((s) => s.id)).toEqual(sections);
-    expect(getItemsForSection("research")).toHaveLength(6);
+    expect(getItemsForSection("research")).toHaveLength(7);
     expect(getItemsForSection("systems")).toHaveLength(7);
     expect(getItemsForSection("play")).toHaveLength(5);
   });

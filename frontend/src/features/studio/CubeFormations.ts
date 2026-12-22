@@ -14,6 +14,7 @@ import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
 import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
 import { VARIANTS_ERDOS_558 } from "./sculptureVariantsErdos558";
+import { VARIANTS_ERDOS_273 } from "./sculptureVariantsErdos273";
 
 const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_PART_A,
@@ -31,6 +32,7 @@ const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_PIPSNET,
   ...VARIANTS_NFL_RULEBOOK,
   ...VARIANTS_ERDOS_558,
+  ...VARIANTS_ERDOS_273,
 };
 
 /**
@@ -40,6 +42,7 @@ const CHAMPION_EVALUATORS: Record<string, VariantEvaluator> = {
  */
 export const ACTIVE_CHAMPION_VARIANT: Partial<Record<FormationKind, string>> = {
   "exp-h2-construction": "h2-crane-pick-and-place",
+  "erdos-covering-tree": "erdos-covering-tree-clock",
   "erdos-ramsey-graph": "erdos-ramsey-polytope",
   "nfl-rulebook-goalpost": "nfl-goalpost-proof",
   "boss-rush-arena": "boss-rush-overlord-duel",

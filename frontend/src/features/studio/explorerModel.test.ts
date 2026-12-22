@@ -23,7 +23,7 @@ const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 describe("spatial explorer content model", () => {
   it("keeps the complete shared inventory and assigns each project one of Research, Systems, or Play", () => {
     expect(filterProjects("", "all")).toEqual(projects);
-    expect(projects).toHaveLength(18);
+    expect(projects).toHaveLength(19);
     expect(categories.map((c) => c.id)).toEqual([
       "all",
       "research",
@@ -41,12 +41,13 @@ describe("spatial explorer content model", () => {
 
     const groups = groupProjectsByCategory(projects);
     expect(groups.map((g) => [g.meta.id, g.projects.length])).toEqual([
-      ["research", 6],
+      ["research", 7],
       ["systems", 7],
       ["play", 5],
     ]);
 
     expect(filterProjects("", "research").map((item) => item.slug)).toEqual([
+      "erdos-273",
       "erdos-558",
       "nfl-rulebook-verification",
       "pipsnet",
@@ -71,6 +72,7 @@ describe("spatial explorer content model", () => {
       "random-arena",
     ]);
 
+    expect(categoryFor(project("erdos-273"))).toBe("research");
     expect(categoryFor(project("erdos-558"))).toBe("research");
     expect(categoryFor(project("nfl-rulebook-verification"))).toBe("research");
     expect(categoryFor(project("hearth"))).toBe("research");
@@ -89,6 +91,7 @@ describe("spatial explorer content model", () => {
       "play",
       "about",
     ]);
+    expect(sectionForProjectSlug("erdos-273")).toBe("research");
     expect(sectionForProjectSlug("erdos-558")).toBe("research");
     expect(sectionForProjectSlug("ojaml")).toBe("systems");
     expect(sectionForProjectSlug("boss-rush")).toBe("play");
@@ -105,6 +108,7 @@ describe("spatial explorer content model", () => {
       filterProjects("Monaco TypeScript", "systems").map((item) => item.slug),
     ).toEqual(["ojaml", "jaggerscript", "portfolio-site"]);
     expect(filterProjects("Lean 4", "research").map((item) => item.slug)).toEqual([
+      "erdos-273",
       "erdos-558",
       "nfl-rulebook-verification",
     ]);
@@ -134,6 +138,7 @@ describe("spatial explorer content model", () => {
     );
     expect(isEmbeddableDemo(getWikiHref(project("boss-rush")))).toBe(true);
     for (const slug of [
+      "erdos-273",
       "erdos-558",
       "boss-rush",
       "hearth",
