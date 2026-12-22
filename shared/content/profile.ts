@@ -10,6 +10,7 @@ import palmettoLogo from "../../frontend/src/assets/company-logos/palmetto.svg";
 import redVenturesLogo from "../../frontend/src/assets/company-logos/red-ventures.webp";
 import velocitorLogo from "../../frontend/src/assets/company-logos/velocitor.png";
 import compressorPreview from "../../frontend/src/assets/compressor-preview.svg";
+import erdos195Preview from "../../frontend/src/assets/erdos-195-preview.svg";
 import erdos273Preview from "../../frontend/src/assets/erdos-273-preview.svg";
 import erdos558Preview from "../../frontend/src/assets/erdos-558-preview.svg";
 import geneticPreview from "../../frontend/src/assets/genetic-preview.jpg";
@@ -830,6 +831,34 @@ export const profileContent: ProfileContent = {
   ],
   projectCategories,
   projects: [
+    {
+      slug: "erdos-195",
+      title: "Erdős Problem #195",
+      category: "research",
+      description:
+        "A **14-module, 14,309-line, 416-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization and **102-node Living Knowledge Graph** for **Erdős Problem #195** matching DeepMind's **195.lean** by `rfl`—resolving Continuous Erdős #195 (3 ≤ k_cont^{a.e.} ≤ 4) and all mixed-radix maps (k = 4), with **0 `sorry`, 0 `native_decide`, and 451/451 standard-axiom declarations**.",
+      impact:
+        "Refutes k_cont = ∞ and proves the exact continuous counterpart of Adenwalla (2022) via h(x) = x ⊕ ⅓ on staggered (R=4, s=2) polarity shells plus a 10-line Universal Mixed-Radix & Tree Automorphism 4-AP Theorem (k = 4); uncovers the 5-way (1,0,3,2) spectral unification, proves a zero-branching 7-line C < 15/7 bounded-ratio impossibility theorem and Joint (2,3)-scale rigidity (x ≺ −4x), introduces Forced-Precedence Digraph D^(∞) Sound Ambient-Halo CEGAR slashing extinction radii by 16%–29% (DRAT through c = 3.75, solver UNSAT through c = 4.25), and builds a zero-float exact rational (ℚ) 40-row flag-algebra certificate proving limsup T_f(r)/r ≥ 3.4708023376 (full discrete #195 remains open at k ∈ {3, 4}).",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Additive Combinatorics",
+        "Continuous Dynamics",
+        "Flag Algebras",
+        "SAT / CEGAR",
+        "Knowledge Graphs",
+        "Theorem Proving",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos195Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-195` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/195" }
+      ]
+    },
     {
       slug: "erdos-273",
       title: "Erdős Problem #273",

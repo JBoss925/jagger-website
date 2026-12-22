@@ -26,6 +26,7 @@ import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
 import { VARIANTS_ERDOS_558 } from "./sculptureVariantsErdos558";
 import { VARIANTS_ERDOS_273 } from "./sculptureVariantsErdos273";
+import { VARIANTS_ERDOS_195 } from "./sculptureVariantsErdos195";
 import { PAST_VARIANTS } from "./sculpturePastVariants";
 
 export type ExhibitEra =
@@ -89,6 +90,7 @@ const ALL_VARIANT_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_NFL_RULEBOOK,
   ...VARIANTS_ERDOS_558,
   ...VARIANTS_ERDOS_273,
+  ...VARIANTS_ERDOS_195,
   ...PAST_VARIANTS,
 };
 
@@ -881,8 +883,49 @@ const RAW_GROUPS: RawGroupSpec[] = [
   },
 
   // ==========================================================================
-  // PROJECTS (19 projects)
+  // PROJECTS (20 projects)
   // ==========================================================================
+  {
+    id: "proj-erdos-195",
+    title: "Erdős Problem #195",
+    subtitle: "Continuous Adenwalla Resolution, Ambient-Halo CEGAR & 102-Node Langlands KG",
+    sectionLabel: "Projects",
+    formation: "erdos-staggered-shells",
+    itemSlug: "erdos-195",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "erdos-staggered-shells-wave",
+        name: "Staggered (R=4, s=2) Polarity Shells + (1,0,3,2) Fractal Wave + Emerald Lean 4 Seal",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Four stepped indigo-and-teal fractal wave towers in a (1,0,3,2) cadence rising over a staggered polarity ring beside a floating emerald proof badge",
+        councilScore: "9.5/10 Read · 9.4/10 Craft",
+        notes: "Visualizes the 5-way (1,0,3,2) spectral unification and magic staggered (R=4, s=2) polarity shells of h(x) = x ⊕ ⅓ that resolve Continuous Erdős #195 to 3 ≤ k_cont^{a.e.} ≤ 4 and k_cont^{mixed-radix} = 4.",
+        variantKey: "erdos-staggered-shells-wave",
+      },
+      {
+        id: "erdos-digraph-halo-ring",
+        name: "P₁₆ Ambient-Halo 4-Cycle Orbit around Convex Hull Core",
+        era: "Contender A",
+        blindGuess: "Compact teal crystal block encircled by a hovering coral-and-amber four-node directed orbit",
+        councilScore: "9.0/10 Read · 8.9/10 Craft",
+        notes: "Depicts Ambient-Halo Delocalization: the 4-cycle {-22, -18, -21, -17} floating 100% outside conv(P₁₆) = [-14, 9].",
+        variantKey: "erdos-digraph-halo-ring",
+      },
+      {
+        id: "erdos-langlands-orbit",
+        name: "6-Corridor 102-Node Langlands Knowledge Graph Spiral",
+        era: "Contender B",
+        blindGuess: "Six luminous multicolored spiral arms radiating from an indigo central hub",
+        councilScore: "8.9/10 Read · 8.8/10 Craft",
+        notes: "Represents the 102-node, 491-edge, 12-domain Living Knowledge Graph with 76.78% cross-domain bridges.",
+        variantKey: "erdos-langlands-orbit",
+      },
+    ],
+  },
   {
     id: "proj-erdos-273",
     title: "Erdős Problem #273",

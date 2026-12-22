@@ -3,6 +3,8 @@ import { profileContent } from "../../content/profile";
 export const projects = profileContent.projects;
 export const clean = (text: string) => text.replace(/\*\*/g, "");
 export const summaries: Record<string, string> = {
+  "erdos-195":
+    "14-module, 14,309-line Lean 4 formalization & 102-node Langlands KG for Erdős #195: Continuous Adenwalla (3 ≤ k_cont^{a.e.} ≤ 4), Mixed-Radix k = 4, 7-line C < 15/7 proof, CEGAR D^(∞), and exact ℚ 3.4708 flag cert.",
   "erdos-273":
     "8-module, 16,632-line Lean 4 formalization of Erdős #273: first Lean 4 BBMST (2022) proof (world-record p_max > 947, ω ≥ 5, 7-smooth impossible) + compact 252-cong System O (max p = 604,801).",
   "erdos-558":
