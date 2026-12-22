@@ -10,6 +10,7 @@ import palmettoLogo from "../../frontend/src/assets/company-logos/palmetto.svg";
 import redVenturesLogo from "../../frontend/src/assets/company-logos/red-ventures.webp";
 import velocitorLogo from "../../frontend/src/assets/company-logos/velocitor.png";
 import compressorPreview from "../../frontend/src/assets/compressor-preview.svg";
+import erdos558Preview from "../../frontend/src/assets/erdos-558-preview.svg";
 import geneticPreview from "../../frontend/src/assets/genetic-preview.jpg";
 import hearthPreview from "../../frontend/src/assets/hearth-preview.jpg";
 import jaggerscriptPreview from "../../frontend/src/assets/jaggerscript-preview.jpg";
@@ -809,6 +810,34 @@ export const profileContent: ProfileContent = {
     }
   ],
   projects: [
+    {
+      slug: "erdos-558",
+      title: "Erdős Problem #558",
+      description:
+        "A self-contained, kernel-checked **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #558** on multicolor bipartite Ramsey numbers R_k(K_{s,t})—matching Google DeepMind's **FormalConjectures/ErdosProblems/558.lean** verbatim by `rfl` across **13 modules with 0 `sorry`, 0 `native_decide`, and strictly standard axioms**.",
+      impact:
+        "Proves exact infinite families including the full Burr–Roberts multicolor star theorem, exact small values (R₂(C₄) = 6, R₃(C₄) = 11, R₂(K₂,₃) = 10), a unified spectral trace obstruction yielding R_k(C₄) ≤ k² + k + 1, tight algebraic asymptotics for C₄, K_{2,t} (exact leading constant t − 1), and K₃,₃ via projective norm graphs, and three newly discovered Symmetric Generalized Hadamard frontier records certified by Lean's kernel decide: R₃(K₂,₅) ∈ [37, 40], R₄(K₂,₄) ∈ [49, 53], and R₅(K₂,₃) ∈ [51, 56].",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Ramsey Theory",
+        "Extremal Combinatorics",
+        "Theorem Proving",
+        "Spectral Graph Theory",
+        "Algebraic Combinatorics",
+        "Generalized Hadamard Matrices",
+        "Dependent Types",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos558Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-558` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-558" }
+      ]
+    },
     {
       slug: "nfl-rulebook-verification",
       title: "NFL Rulebook Verification",

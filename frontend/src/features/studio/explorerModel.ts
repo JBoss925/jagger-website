@@ -28,6 +28,7 @@ export type ProjectResource = {
 };
 
 const projectCategories: Record<string, ProjectCategory> = {
+  "erdos-558": "languages",
   "nfl-rulebook-verification": "languages",
   ojaml: "languages",
   jaggerscript: "languages",

@@ -39,6 +39,7 @@ const intervalOptions = [
 ];
 
 const projectCodes: Record<string, string> = {
+  "erdos-558": "E558",
   "nfl-rulebook-verification": "LEAN",
   ojaml: "OJML",
   "boss-rush": "BOSS",

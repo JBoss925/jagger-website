@@ -10,6 +10,7 @@ export function inferChipTone(label: string) {
     "javascript",
     "jaggerscript",
     "kotlin",
+    "lean 4",
     "max",
     "objective-c",
     "ojaml",
@@ -45,6 +46,7 @@ export function inferChipTone(label: string) {
     normalized.includes("vue") ||
     normalized.includes("matter.js") ||
     normalized.includes("matter-js") ||
+    normalized.includes("mathlib") ||
     normalized.includes("monaco") ||
     normalized.includes("wabt") ||
     normalized.includes("katex") ||

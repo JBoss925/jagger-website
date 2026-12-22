@@ -18,7 +18,7 @@ const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 describe("spatial explorer content model", () => {
   it("keeps the complete shared inventory and assigns each project one usable category", () => {
     expect(filterProjects("", "all")).toEqual(projects);
-    expect(projects).toHaveLength(17);
+    expect(projects).toHaveLength(18);
     const categorized = categories
       .filter((item) => item.id !== "all")
       .flatMap((category) => filterProjects("", category.id));
@@ -26,6 +26,7 @@ describe("spatial explorer content model", () => {
       projects.length,
     );
     expect(categorized).toHaveLength(projects.length);
+    expect(categoryFor(project("erdos-558"))).toBe("languages");
     expect(categoryFor(project("nfl-rulebook-verification"))).toBe("languages");
     expect(categoryFor(project("hearth"))).toBe("systems");
     expect(categoryFor(project("risk"))).toBe("systems");
@@ -70,6 +71,7 @@ describe("spatial explorer content model", () => {
     );
     expect(isEmbeddableDemo(getWikiHref(project("boss-rush")))).toBe(true);
     for (const slug of [
+      "erdos-558",
       "boss-rush",
       "hearth",
       "aixc-compressor",

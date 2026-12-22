@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Erdős Problem #558 — Lean 4 Formalization and Frontier Bounds</title>
+  <desc id="desc">Visual overview of the Lean 4.35.0 Mathlib formalization of Erdős Problem #558 showing a 2-colored K5 C4-free graph, exact DeepMind 558.lean rfl match, spectral trace obstruction, and three new Symmetric Generalized Hadamard frontier records.</desc>
+  <defs>
+    <radialGradient id="bgAtmosphere" cx="18%" cy="14%" r="96%">
+      <stop offset="0%" stop-color="#fcfbff"/>
+      <stop offset="52%" stop-color="#efe8fc"/>
+      <stop offset="100%" stop-color="#e0d3f7"/>
+    </radialGradient>
+    <radialGradient id="bloomA" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomB" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#faf6ff" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#ede3fb" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="panelCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#f5effe" stop-opacity="0.90"/>
+    </linearGradient>
+    <linearGradient id="frontierCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6f1ff"/>
+      <stop offset="100%" stop-color="#eae0fc"/>
+    </linearGradient>
+    <linearGradient id="violetPill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6d47d9"/>
+      <stop offset="100%" stop-color="#4c2ba8"/>
+    </linearGradient>
+    <linearGradient id="emeraldPill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <filter id="glassShadow" x="-10%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#341e6b" flood-opacity="0.14"/>
+    </filter>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#341e6b" flood-opacity="0.09"/>
+    </filter>
+    <pattern id="subtleGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#5b3ab5" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Atmosphere -->
+  <rect width="1200" height="720" fill="url(#bgAtmosphere)"/>
+  <rect width="1200" height="720" fill="url(#subtleGrid)"/>
+  <circle cx="210" cy="140" r="290" fill="url(#bloomA)"/>
+  <circle cx="1010" cy="600" r="310" fill="url(#bloomB)"/>
+
+  <!-- Outer Liquid Glass Shell -->
+  <rect x="52" y="48" width="1096" height="624" rx="28" fill="url(#glassOuter)" stroke="#ffffff" stroke-width="2" filter="url(#glassShadow)"/>
+  <rect x="53" y="49" width="1094" height="622" rx="27" fill="none" stroke="#7c5cc4" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- Header -->
+  <g text-anchor="middle">
+    <rect x="366" y="76" width="468" height="28" rx="14" fill="#5b3ab5" fill-opacity="0.10" stroke="#5b3ab5" stroke-opacity="0.24" stroke-width="1"/>
+    <text x="600" y="94" fill="#4c2ba8" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.6">LEAN 4.35.0 · MATHLIB · 0 SORRY · 0 NATIVE_DECIDE</text>
+    <text x="600" y="142" fill="#181026" font-family="Google Sans Flex, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="40" font-weight="750" letter-spacing="-0.8">Erdős Problem #558</text>
+    <text x="600" y="173" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="15.5">Multicolor Bipartite Ramsey Numbers R_k(K_{s,t}) · Exact DeepMind 558.lean rfl Match</text>
+  </g>
+
+  <!-- LEFT PANEL: 2-Colored K5 Ramsey Graph + Axiom Hygiene -->
+  <g filter="url(#cardShadow)">
+    <rect x="88" y="206" width="318" height="426" rx="20" fill="url(#panelCard)" stroke="#7c5cc4" stroke-opacity="0.24" stroke-width="1.4"/>
+  </g>
+  <rect x="112" y="226" width="160" height="24" rx="12" fill="url(#violetPill)"/>
+  <text x="192" y="242" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">RAMSEY AVOIDANCE</text>
+
+  <!-- Crisp K5 Pentagon + Star (C4-free 2-coloring witness for R2(C4) = 6) -->
+  <!-- Center (247, 378), Radius 92 -->
+  <!-- Vertices:
+       v0 = (247, 286)
+       v1 = (334, 349)
+       v2 = (301, 452)
+       v3 = (193, 452)
+       v4 = (160, 349)
+  -->
+  <!-- Inner Star Edges (Coral-Rose, Color 2: C5 star) -->
+  <g stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.88">
+    <line x1="247" y1="286" x2="301" y2="452"/>
+    <line x1="301" y1="452" x2="160" y2="349"/>
+    <line x1="160" y1="349" x2="334" y2="349"/>
+    <line x1="334" y1="349" x2="193" y2="452"/>
+    <line x1="193" y1="452" x2="247" y2="286"/>
+  </g>
+  <!-- Outer Pentagon Edges (Indigo-Violet, Color 1: C5) -->
+  <g stroke="#4f46e5" stroke-width="4.0" stroke-linecap="round">
+    <line x1="247" y1="286" x2="334" y2="349"/>
+    <line x1="334" y1="349" x2="301" y2="452"/>
+    <line x1="301" y1="452" x2="193" y2="452"/>
+    <line x1="193" y1="452" x2="160" y2="349"/>
+    <line x1="160" y1="349" x2="247" y2="286"/>
+  </g>
+  <!-- Vertices -->
+  <g fill="#ffffff" stroke="#312e81" stroke-width="3.2">
+    <circle cx="247" cy="286" r="11"/>
+    <circle cx="334" cy="349" r="11"/>
+    <circle cx="301" cy="452" r="11"/>
+    <circle cx="193" cy="452" r="11"/>
+    <circle cx="160" cy="349" r="11"/>
+  </g>
+  <g fill="#312e81" font-family="IBM Plex Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+    <text x="247" y="290">0</text>
+    <text x="334" y="353">1</text>
+    <text x="301" y="456">2</text>
+    <text x="193" y="456">3</text>
+    <text x="160" y="353">4</text>
+  </g>
+
+  <!-- Axiom & Module Hygiene Box -->
+  <rect x="108" y="492" width="278" height="118" rx="14" fill="#f3ecfe" stroke="#7c5cc4" stroke-opacity="0.22" stroke-width="1.2"/>
+  <text x="124" y="518" fill="#1d1330" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="14" font-weight="700">13 Lean Modules · Verified</text>
+  <text x="124" y="542" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">Statement match: rfl (558.lean)</text>
+  <text x="124" y="564" fill="#047857" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" font-weight="600">Axioms: propext, choice, Quot</text>
+  <text x="124" y="588" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">Build: 0 errors · 0 warnings</text>
+
+  <!-- CENTER PANEL: Formalized Mathematical Pillars -->
+  <g filter="url(#cardShadow)">
+    <rect x="426" y="206" width="332" height="426" rx="20" fill="url(#panelCard)" stroke="#7c5cc4" stroke-opacity="0.24" stroke-width="1.4"/>
+  </g>
+  <rect x="450" y="226" width="176" height="24" rx="12" fill="url(#violetPill)"/>
+  <text x="538" y="242" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">PROVED FOUNDATIONS</text>
+
+  <!-- Pillar 1 -->
+  <rect x="448" y="268" width="288" height="78" rx="14" fill="#ffffff" stroke="#7c5cc4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="466" y="294" fill="#1d1330" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="15" font-weight="700">Exact Infinite Families</text>
+  <text x="466" y="316" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">Burr–Roberts R_k(K₁,ₜ) parity</text>
+  <text x="466" y="334" fill="#6346d4" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5">R₂(C₄)=6 · R₃(C₄)=11 · R₂(K₂,₃)=10</text>
+
+  <!-- Pillar 2 -->
+  <rect x="448" y="362" width="288" height="78" rx="14" fill="#ffffff" stroke="#7c5cc4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="466" y="388" fill="#1d1330" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="15" font-weight="700">Spectral Trace Obstruction</text>
+  <text x="466" y="410" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">A² = mI + (t−1)J integrality</text>
+  <text x="466" y="428" fill="#0d9488" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5" font-weight="600">R_k(C₄) ≤ k² + k + 1 (∀ k ≥ 2)</text>
+
+  <!-- Pillar 3 -->
+  <rect x="448" y="456" width="288" height="78" rx="14" fill="#ffffff" stroke="#7c5cc4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="466" y="482" fill="#1d1330" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="15" font-weight="700">Tight Algebraic Asymptotics</text>
+  <text x="466" y="504" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">C₄ &amp; K₂,ₜ: Θ(k²) (const t−1)</text>
+  <text x="466" y="522" fill="#6346d4" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5">K₃,₃: Θ(k³) via ARS norm graph</text>
+
+  <!-- Pillar 4 -->
+  <rect x="448" y="550" width="288" height="60" rx="14" fill="#f3ecfe" stroke="#7c5cc4" stroke-opacity="0.22" stroke-width="1.2"/>
+  <text x="466" y="576" fill="#1d1330" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="14" font-weight="700">General KST + Existence</text>
+  <text x="466" y="596" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5">23 master theorems in Summary.lean</text>
+
+  <!-- RIGHT PANEL: 3 New Symmetric GH Frontier Records -->
+  <g filter="url(#cardShadow)">
+    <rect x="778" y="206" width="334" height="426" rx="20" fill="url(#frontierCard)" stroke="#5b3ab5" stroke-opacity="0.34" stroke-width="1.6"/>
+  </g>
+  <rect x="802" y="226" width="224" height="24" rx="12" fill="url(#emeraldPill)"/>
+  <text x="914" y="242" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">3 NEW FRONTIER RECORDS</text>
+
+  <!-- Record 1: R3(K2,5) in [37, 40] -->
+  <rect x="800" y="268" width="290" height="96" rx="14" fill="#ffffff" stroke="#059669" stroke-opacity="0.32" stroke-width="1.3"/>
+  <text x="818" y="296" fill="#181026" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="18" font-weight="750">R₃(K₂,₅) ∈ [37, 40]</text>
+  <text x="1072" y="295" text-anchor="end" fill="#059669" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" font-weight="700">GAP 3</text>
+  <text x="818" y="319" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">12×12 Symmetric GH(ℤ₃, 4)</text>
+  <rect x="818" y="334" width="254" height="10" rx="5" fill="#e9e2f8"/>
+  <rect x="818" y="334" width="218" height="10" rx="5" fill="#4f46e5"/>
+  <rect x="1036" y="334" width="36" height="10" rx="5" fill="#10b981"/>
+
+  <!-- Record 2: R4(K2,4) in [49, 53] -->
+  <rect x="800" y="382" width="290" height="96" rx="14" fill="#ffffff" stroke="#059669" stroke-opacity="0.32" stroke-width="1.3"/>
+  <text x="818" y="410" fill="#181026" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="18" font-weight="750">R₄(K₂,₄) ∈ [49, 53]</text>
+  <text x="1072" y="409" text-anchor="end" fill="#059669" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" font-weight="700">GAP 4</text>
+  <text x="818" y="433" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">12×12 Symmetric GH(ℤ₂×ℤ₂, 3)</text>
+  <rect x="818" y="448" width="254" height="10" rx="5" fill="#e9e2f8"/>
+  <rect x="818" y="448" width="224" height="10" rx="5" fill="#7c3aed"/>
+  <rect x="1042" y="448" width="30" height="10" rx="5" fill="#10b981"/>
+
+  <!-- Record 3: R5(K2,3) in [51, 56] -->
+  <rect x="800" y="496" width="290" height="96" rx="14" fill="#ffffff" stroke="#059669" stroke-opacity="0.32" stroke-width="1.3"/>
+  <text x="818" y="524" fill="#181026" font-family="Google Sans Flex, Segoe UI, sans-serif" font-size="18" font-weight="750">R₅(K₂,₃) ∈ [51, 56]</text>
+  <text x="1072" y="523" text-anchor="end" fill="#059669" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" font-weight="700">GAP 5</text>
+  <text x="818" y="547" fill="#4a3d63" font-family="IBM Plex Mono, Consolas, monospace" font-size="12">10×10 Symmetric GH(ℤ₅, 2)</text>
+  <rect x="818" y="562" width="254" height="10" rx="5" fill="#e9e2f8"/>
+  <rect x="818" y="562" width="214" height="10" rx="5" fill="#e11d48"/>
+  <rect x="1032" y="562" width="40" height="10" rx="5" fill="#10b981"/>
+
+  <!-- Footer legend inside right panel -->
+  <text x="945" y="614" text-anchor="middle" fill="#4c2ba8" font-family="IBM Plex Mono, Consolas, monospace" font-size="11.5" font-weight="600">Kernel-checked via Lean decide</text>
+</svg>

@@ -24,6 +24,7 @@ import { VARIANTS_H2 } from "./sculptureVariantsH2";
 import { VARIANTS_BOSS_RUSH } from "./sculptureVariantsBossRush";
 import { VARIANTS_PIPSNET } from "./sculptureVariantsPipsNet";
 import { VARIANTS_NFL_RULEBOOK } from "./sculptureVariantsNflRulebook";
+import { VARIANTS_ERDOS_558 } from "./sculptureVariantsErdos558";
 import { PAST_VARIANTS } from "./sculpturePastVariants";
 
 export type ExhibitEra =
@@ -85,6 +86,7 @@ const ALL_VARIANT_EVALUATORS: Record<string, VariantEvaluator> = {
   ...VARIANTS_BOSS_RUSH,
   ...VARIANTS_PIPSNET,
   ...VARIANTS_NFL_RULEBOOK,
+  ...VARIANTS_ERDOS_558,
   ...PAST_VARIANTS,
 };
 
@@ -877,8 +879,49 @@ const RAW_GROUPS: RawGroupSpec[] = [
   },
 
   // ==========================================================================
-  // PROJECTS (17 projects)
+  // PROJECTS (18 projects)
   // ==========================================================================
+  {
+    id: "proj-erdos-558",
+    title: "Erdős Problem #558",
+    subtitle: "Lean 4 Formalization of Multicolor Bipartite Ramsey Numbers & Frontier Bounds",
+    sectionLabel: "Projects",
+    formation: "erdos-ramsey-graph",
+    itemSlug: "erdos-558",
+    itemSection: "projects",
+    variants: [
+      {
+        id: "erdos-ramsey-polytope",
+        name: "2-Colored K₅ Ramsey Polytope over Symmetric GH Matrix Plinth + Emerald Lean 4 Proof Seal",
+        era: "Bracket Winner",
+        isActive: true,
+        isUserFavorite: true,
+        isAiFavorite: true,
+        blindGuess: "Five-vertex luminous pentagon graph with indigo outer cycle and coral inner star edges hovering above a colorful mosaic matrix base next to a green verification checkmark shield",
+        councilScore: "9.4/10 Read · 9.3/10 Craft",
+        notes: "Unmistakable Ramsey theory + formal verification silhouette: the canonical C₄-free 2-coloring of K₅ (indigo outer C₅ + coral inner star) floating above a 6×6 Symmetric Generalized Hadamard color plinth and paired with a floating emerald Lean 4 checkmark seal.",
+        variantKey: "erdos-ramsey-polytope",
+      },
+      {
+        id: "erdos-bipartite-grid",
+        name: "Forbidden K₂,₅ Bipartite Lattice + Rainbow 3-Color Edge Partition",
+        era: "Contender A",
+        blindGuess: "Complete bipartite graph linking two bright left hubs to five dark indigo right nodes with pulsing indigo, coral, and teal edges above a pedestal",
+        councilScore: "9.0/10 Read · 8.9/10 Craft",
+        notes: "Directly depicts the forbidden K₂,₅ complete bipartite subgraph from the new R₃(K₂,₅) ∈ [37, 40] frontier record, colored across three Ramsey channels without a monochromatic copy.",
+        variantKey: "erdos-bipartite-grid",
+      },
+      {
+        id: "erdos-hadamard-cube",
+        name: "Symmetric Generalized Hadamard Relief Tablet + Spectral Trace Halo",
+        era: "Contender B",
+        blindGuess: "Four-color symmetric mosaic matrix slab surrounded by an orbiting ring of spectral cubes above glowing eigenvalue bars",
+        councilScore: "8.8/10 Read · 8.9/10 Craft",
+        notes: "Combines the Symmetric GH difference-row construction with the unified A² = mI + (t−1)J spectral trace obstruction that proves all 7 tightly boxed frontier upper bounds.",
+        variantKey: "erdos-hadamard-cube",
+      },
+    ],
+  },
   {
     id: "proj-nfl-rulebook-verification",
     title: "NFL Rulebook Verification",
