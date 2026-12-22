@@ -835,9 +835,9 @@ export const profileContent: ProfileContent = {
       title: "Erdős Problem #273",
       category: "research",
       description:
-        "A self-contained, pure-kernel **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #273** on covering systems with distinct moduli p − 1 (p ≥ 5 prime)—matching DeepMind's **FormalConjectures/ErdosProblems/273.lean** by `rfl` across **4 modules (4,580 LOC, 153 theorems, 0 `sorry`, 0 `native_decide`)**.",
+        "An **8-module, 16,632-line, 477-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #273** matching DeepMind's **273.lean** by `rfl`—featuring the **first Lean 4 formalization of BBMST (2022)**, **world-record p_max > 947**, and a **compact 252-congruence System O record** with **0 `sorry` and 0 `native_decide`**.",
       impact:
-        "Formally proves and kernel-verifies the complete harder half (System O): a 432-congruence, 17-smooth strict covering system of ℤ with lcm = 15,437,822,400 and max prime 121,080,961 certified in 52 seconds by a 1,880-node CoverTree and 432 GMP Pratt primality proofs, plus an immediate 433-congruence covering system strictly avoiding p = 5—alongside exact BBMST distortion feasibility, the P⁺(q) Zero-Cross-Term Partition, and the Parity Conservation Law S_O + ½ S_E ≤ S_all(P) governing full joint #273.",
+        "Machine-checks our new world record p_max > 947 (p ≥ 953, 92 exact-rational BBMST leaves, smashing Jul 2026's p > 877), infinite 7-smooth impossibility, ω(lcm) ≥ 5, and 8 elementary obstruction families (Profinite Affine Rigidity, Exact Parity Conservation, Dirichlet χ₃ 3-free ω ≥ 11), while constructively verifying a 252-congruence Compact System O world record (max p = 604,801 — 200.2× smaller than our 432-cong witness — 1,013-node CoverTree, plus 253-cong strictly avoiding p = 5).",
       stack: [
         "Lean 4",
         "Mathlib",
