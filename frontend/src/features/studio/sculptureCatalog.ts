@@ -2102,7 +2102,11 @@ const RAW_GROUPS: RawGroupSpec[] = [
 function buildCatalog(): { groups: MuseumGroup[]; exhibits: MuseumExhibit[] } {
   const bySection = {
     experience: getItemsForSection("experience"),
-    projects: getItemsForSection("projects"),
+    projects: [
+      ...getItemsForSection("research"),
+      ...getItemsForSection("systems"),
+      ...getItemsForSection("play"),
+    ],
     about: getItemsForSection("about"),
   };
 
@@ -2194,7 +2198,7 @@ export function evaluateExhibitHero(
   const fakeItem: SpatialItem = {
     uid: `museum:${exhibit.id}`,
     slug: exhibit.id,
-    section: "projects",
+    section: "research",
     title: exhibit.groupTitle,
     shortLabel: exhibit.groupTitle,
     subtitle: "",

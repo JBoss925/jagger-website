@@ -12,7 +12,11 @@ import {
   getProjectResources,
   groupProjectsByCategory,
 } from "./explorerModel";
-import { isEmbeddableDemo } from "./spatialModel";
+import {
+  SECTIONS,
+  isEmbeddableDemo,
+  sectionForProjectSlug,
+} from "./spatialModel";
 
 const project = (slug: string) => projects.find((item) => item.slug === slug)!;
 
@@ -77,6 +81,17 @@ describe("spatial explorer content model", () => {
     expect(categoryFor(project("boss-rush"))).toBe("play");
     expect(categoryFor(project("genetic-ts"))).toBe("play");
     expect(categoryFor(project("rengine"))).toBe("play");
+
+    expect(SECTIONS.map((s) => s.id)).toEqual([
+      "experience",
+      "research",
+      "systems",
+      "play",
+      "about",
+    ]);
+    expect(sectionForProjectSlug("erdos-558")).toBe("research");
+    expect(sectionForProjectSlug("ojaml")).toBe("systems");
+    expect(sectionForProjectSlug("boss-rush")).toBe("play");
   });
 
   it("finds engineering details and game names while combining category and query", () => {

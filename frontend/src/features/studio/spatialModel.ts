@@ -1,11 +1,9 @@
-import {
-  libraryCatalog,
-  type LibraryEntry,
-} from "@jagger-ui/content/libraryCatalog";
+import { libraryCatalog } from "@jagger-ui/content/libraryCatalog";
 import { SITE_URLS, normalizeUrlKey } from "@jagger-ui/urls";
 import { profileContent } from "../../content/profile";
 import type {
   ExperienceEntry,
+  ProjectCategory,
   ProjectEntry,
   SkillCluster,
 } from "../../types/content";
@@ -21,11 +19,26 @@ import {
 } from "./explorerModel";
 
 export type SectionId =
-  | "projects"
   | "experience"
-  | "demos"
-  | "library"
+  | "research"
+  | "systems"
+  | "play"
   | "about";
+
+export const PROJECT_SECTIONS: readonly ProjectCategory[] = [
+  "research",
+  "systems",
+  "play",
+];
+
+export function isProjectSection(section: SectionId): section is ProjectCategory {
+  return section === "research" || section === "systems" || section === "play";
+}
+
+export function sectionForProjectSlug(slug: string): ProjectCategory {
+  const match = profileContent.projects.find((project) => project.slug === slug);
+  return match?.category ?? "research";
+}
 
 export type FormationKind =
   // 18 bespoke content-driven project formations
@@ -109,8 +122,6 @@ export type AboutCardPayload =
 export type SpatialItemPayload =
   | { kind: "project"; project: ProjectEntry }
   | { kind: "experience"; experience: ExperienceEntry }
-  | { kind: "demo"; project: ProjectEntry; demoHref: string; isInternal: boolean }
-  | { kind: "library"; project: ProjectEntry; paper: LibraryEntry }
   | { kind: "about"; about: AboutCardPayload };
 
 export type SpatialItem = {
@@ -141,51 +152,74 @@ export type SectionConfig = {
   ringScale: number;
 };
 
-const SECTION_STAGE_DEFAULTS: Record<
-  SectionId,
-  { label: string; cameraPosition: [number, number, number]; ringScale: number }
-> = {
-  experience: {
+const EXPERIENCE_COPY =
+  profileContent.sectionCopy.find((copy) => copy.id === "experience")!;
+const ABOUT_COPY =
+  profileContent.sectionCopy.find((copy) => copy.id === "about")!;
+
+export const SECTIONS: SectionConfig[] = [
+  {
+    id: "experience",
     label: "Experience",
+    eyebrowBase: EXPERIENCE_COPY.eyebrow,
+    headlineTop: EXPERIENCE_COPY.headlineTop,
+    headlineAccent: EXPERIENCE_COPY.headlineAccent,
+    description: EXPERIENCE_COPY.description,
+    mobileDescription: EXPERIENCE_COPY.mobileDescription,
     cameraPosition: [0, 0.35, 13.6],
     ringScale: 0.92,
   },
-  projects: {
-    label: "Projects",
-    cameraPosition: [0, 0.1, 14.0],
-    ringScale: 1,
+  {
+    id: "research",
+    label: "Research",
+    eyebrowBase: "RESEARCH & PROOFS",
+    headlineTop: "Proofs, models,",
+    headlineAccent: "and deep dives.",
+    description:
+      "Formal verification in Lean 4, neural graph solvers, predictor compression, quantitative backtesting, and audio DSP research.",
+    mobileDescription:
+      "Formal proofs in Lean 4, neural solvers, compression, quant backtesting, and audio DSP.",
+    cameraPosition: [0, 0.18, 13.0],
+    ringScale: 0.88,
   },
-  demos: {
-    label: "Demos",
-    cameraPosition: [0, 0.15, 12.8],
-    ringScale: 0.86,
-  },
-  library: {
-    label: "Library",
-    cameraPosition: [0, 0.25, 13.2],
+  {
+    id: "systems",
+    label: "Systems",
+    eyebrowBase: "SYSTEMS & LANGUAGES",
+    headlineTop: "Compilers, runtimes,",
+    headlineAccent: "and full-stack tools.",
+    description:
+      "Languages, WebAssembly compilers, distributed realtime whiteboards, custom renderers, libraries, and production web platforms.",
+    mobileDescription:
+      "Compilers, runtimes, realtime collaboration, renderers, libraries, and web platforms.",
+    cameraPosition: [0, 0.16, 13.2],
     ringScale: 0.9,
   },
-  about: {
+  {
+    id: "play",
+    label: "Play",
+    eyebrowBase: "GAMES & SIMULATIONS",
+    headlineTop: "Games, engines,",
+    headlineAccent: "and live worlds.",
+    description:
+      "Cooperative roguelikes, daily puzzles, deterministic physics arenas, evolutionary simulations, and custom game engines.",
+    mobileDescription:
+      "Cooperative roguelikes, daily puzzles, physics arenas, evolutionary sims, and game engines.",
+    cameraPosition: [0, 0.2, 12.6],
+    ringScale: 0.84,
+  },
+  {
+    id: "about",
     label: "About",
+    eyebrowBase: ABOUT_COPY.eyebrow,
+    headlineTop: ABOUT_COPY.headlineTop,
+    headlineAccent: ABOUT_COPY.headlineAccent,
+    description: ABOUT_COPY.description,
+    mobileDescription: ABOUT_COPY.mobileDescription,
     cameraPosition: [0, 0.2, 12.4],
     ringScale: 0.82,
   },
-};
-
-export const SECTIONS: SectionConfig[] = profileContent.sectionCopy.map((copy) => {
-  const stage = SECTION_STAGE_DEFAULTS[copy.id];
-  return {
-    id: copy.id,
-    label: stage.label,
-    eyebrowBase: copy.eyebrow,
-    headlineTop: copy.headlineTop,
-    headlineAccent: copy.headlineAccent,
-    description: copy.description,
-    mobileDescription: copy.mobileDescription,
-    cameraPosition: stage.cameraPosition,
-    ringScale: stage.ringScale,
-  };
-});
+];
 
 export const INTERNAL_DEMOS = new Set([
   "/ojaml",
@@ -392,11 +426,10 @@ export function getSectionConfig(section: SectionId): SectionConfig {
 
 export function getItemsForSection(
   section: SectionId,
-  category: CategoryId = "all",
   query = "",
 ): SpatialItem[] {
-  if (section === "projects") {
-    const filtered = filterProjects(query, category);
+  if (isProjectSection(section)) {
+    const filtered = filterProjects(query, section);
     return filtered.map((project) => {
       const demoHref = getDemoHref(project);
       const wikiHref = getWikiHref(project);
@@ -406,9 +439,9 @@ export function getItemsForSection(
       else if (wikiHref) badges.push("Wiki");
       if (paper) badges.push(paper.docsHref ? "Paper + Docs" : "Paper");
       return {
-        uid: `projects:${project.slug}`,
+        uid: `${section}:${project.slug}`,
         slug: project.slug,
-        section: "projects",
+        section,
         title: displayProjectTitle(project),
         shortLabel: displayProjectTitle(project),
         subtitle: summaries[project.slug] ?? clean(project.description),
@@ -460,62 +493,6 @@ export function getItemsForSection(
           payload: { kind: "experience", experience: exp },
         };
       });
-  }
-
-  if (section === "demos") {
-    return filterProjects(query, "all")
-      .map((project) => {
-        const demoHref = getDemoHref(project);
-        if (!demoHref) return null;
-        const isInternal = isEmbeddableDemo(demoHref);
-        return {
-          uid: `demos:${project.slug}`,
-          slug: project.slug,
-          section: "demos" as const,
-          title: displayProjectTitle(project),
-          shortLabel: displayProjectTitle(project),
-          subtitle: summaries[project.slug] ?? clean(project.description),
-          eyebrow: isInternal ? "RUN IN WORKSPACE" : "LIVE WEB APP",
-          formation: PROJECT_FORMATION[project.slug] ?? "games-board",
-          palette: PASTEL_PALETTES[project.slug] ?? PASTEL_PALETTES.ojaml,
-          badges: [isInternal ? "Interactive" : "Web App"],
-          payload: {
-            kind: "demo" as const,
-            project,
-            demoHref,
-            isInternal,
-          },
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-  }
-
-  if (section === "library") {
-    return filterProjects(query, "all")
-      .map((project) => {
-        const paper = libraryCatalog.find((p) => p.slug === project.slug);
-        if (!paper) return null;
-        const hasDocs = Boolean(paper.docsHref);
-        return {
-          uid: `library:${project.slug}`,
-          slug: project.slug,
-          section: "library" as const,
-          title: displayProjectTitle(project),
-          shortLabel: displayProjectTitle(project),
-          subtitle: paper.subtitle,
-          eyebrow: `${hasDocs ? "PAPER + DOCS" : "PAPER"} · ${paper.categories[0]?.toUpperCase() ?? "SYSTEMS"}`,
-          // Each library volume shares the exact same signature sculpture as its Project / Demo!
-          formation: PROJECT_FORMATION[project.slug] ?? "rengine-scenegraph",
-          palette: PASTEL_PALETTES[project.slug] ?? PASTEL_PALETTES.ojaml,
-          badges: hasDocs ? ["Paper", "Docs"] : ["Paper"],
-          payload: {
-            kind: "library" as const,
-            project,
-            paper,
-          },
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
   }
 
   const aboutItems: SpatialItem[] = [

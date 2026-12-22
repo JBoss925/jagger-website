@@ -13,9 +13,10 @@ export function StudioHeader() {
           <span>Jagger Brulato</span>
         </Link>
         <nav aria-label="Main navigation">
-          <a href="/#projects">Work</a>
-          <a href="/#about">About</a>
-          <Link to="/library">Library</Link>
+          <Link to="/?section=research">Research</Link>
+          <Link to="/?section=systems">Systems</Link>
+          <Link to="/?section=play">Play</Link>
+          <Link to="/?section=about">About</Link>
         </nav>
         <a className="studio-contact" href="mailto:jagger@jaggerbrulato.com">
           Let’s talk <span aria-hidden="true">↗</span>

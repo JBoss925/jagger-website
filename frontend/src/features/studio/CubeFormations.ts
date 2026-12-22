@@ -362,25 +362,25 @@ export function getOverviewAnchor(
     return [x, y, z];
   }
 
-  if (section === "library") {
-    const cols = Math.ceil(count / 2);
-    const row = index < cols ? 0 : 1;
-    const col = row === 0 ? index : index - cols;
-    const rowLen = row === 0 ? Math.min(cols, count) : Math.max(1, count - cols);
-    const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
-    const x = u * (cols >= 6 ? 8.2 : cols >= 5 ? 7.6 : 6.8);
-    const y = row === 0 ? 0.72 : -1.36;
-    const z = row === 0 ? 0.12 : -0.08;
-    return [x, y, z];
-  }
-
-  if (section === "demos") {
+  if (section === "research") {
     const topCount = Math.ceil(count / 2);
     const isTop = index < topCount;
     const rowLen = isTop ? topCount : count - topCount;
     const col = isTop ? index : index - topCount;
     const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
-    const x = u * (rowLen >= 5 ? 7.6 : isTop ? 6.6 : 5.0);
+    const x = u * (rowLen >= 4 ? 7.2 : 6.2);
+    const y = isTop ? 0.72 : -1.36;
+    const z = isTop ? 0.12 : -0.08;
+    return [x, y, z];
+  }
+
+  if (section === "systems" || section === "play") {
+    const topCount = Math.ceil(count / 2);
+    const isTop = index < topCount;
+    const rowLen = isTop ? topCount : count - topCount;
+    const col = isTop ? index : index - topCount;
+    const u = rowLen > 1 ? col / (rowLen - 1) - 0.5 : 0;
+    const x = u * (rowLen >= 4 ? 7.2 : isTop ? 6.4 : 4.6);
     const y = (isTop ? 0.72 : -1.36) + (isTop ? 1 : -1) * Math.cos(u * Math.PI) * 0.18;
     return [x, y, isTop ? 0.12 : -0.06];
   }

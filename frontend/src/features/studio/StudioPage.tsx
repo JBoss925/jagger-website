@@ -13,14 +13,13 @@ import DetailSheet from "./DetailSheet";
 import MobilePortfolio from "./MobilePortfolio";
 import SpatialStage, { type ProjectedLabelMap } from "./SpatialStage";
 import { soundEngine } from "./soundEngine";
-import { projects } from "./content";
 import type { SkillEvidenceLink } from "../../types/content";
 import {
   SECTIONS,
-  categories,
   getItemsForSection,
   getSectionConfig,
-  type CategoryId,
+  isProjectSection,
+  sectionForProjectSlug,
   type SectionId,
 } from "./spatialModel";
 import "./explorer.css";
@@ -29,14 +28,29 @@ function resolveSection(params: URLSearchParams): SectionId {
   const sec = params.get("section");
   if (SECTIONS.some((s) => s.id === sec)) return sec as SectionId;
 
-  const legacy = params.get("view");
-  if (legacy === "play") return "demos";
-  if (legacy === "research") return "library";
-  if (legacy === "about") return "about";
-  if (legacy === "work") return "projects";
+  const legacyCat = params.get("category");
+  if (
+    legacyCat === "research" ||
+    legacyCat === "systems" ||
+    legacyCat === "play"
+  ) {
+    return legacyCat;
+  }
 
-  // Direct project or category deep links still route cleanly into Projects
-  if (params.get("project") || params.get("category")) return "projects";
+  const deepSlug = params.get("item") ?? params.get("project");
+  if (deepSlug && (sec === "projects" || sec === "demos" || sec === "library" || params.get("project"))) {
+    return sectionForProjectSlug(deepSlug);
+  }
+
+  if (sec === "projects" || sec === "library") return "research";
+  if (sec === "demos") return "play";
+
+  const legacy = params.get("view");
+  if (legacy === "play") return "play";
+  if (legacy === "research" || legacy === "work") return "research";
+  if (legacy === "systems") return "systems";
+  if (legacy === "about") return "about";
+
   return "experience";
 }
 
@@ -47,11 +61,6 @@ export default function StudioPage() {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const section = resolveSection(params);
-  const category = (
-    categories.some((c) => c.id === params.get("category"))
-      ? params.get("category")
-      : "all"
-  ) as CategoryId;
 
   const itemSlug = params.get("item") ?? params.get("project");
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
@@ -85,10 +94,7 @@ export default function StudioPage() {
     window.setTimeout(() => setBootRevealing(false), 1150);
   }, [bootExiting, hasEntered]);
 
-  const items = useMemo(
-    () => getItemsForSection(section, section === "projects" ? category : "all"),
-    [section, category],
-  );
+  const items = useMemo(() => getItemsForSection(section), [section]);
 
   const selected = useMemo(
     () => items.find((i) => i.slug === itemSlug) ?? null,
@@ -191,13 +197,13 @@ export default function StudioPage() {
     };
   }, [measureNavPill, measureDockOverflow, section]);
 
-  // Reset dock scroll to the start when switching sections/categories (so item #1 is always visible first!)
+  // Reset dock scroll to the start when switching sections (so item #1 is always visible first!)
   useEffect(() => {
     if (dockScrollRef.current) {
       dockScrollRef.current.scrollLeft = 0;
     }
     measureDockOverflow();
-  }, [section, category, measureDockOverflow]);
+  }, [section, measureDockOverflow]);
 
   // Auto-scroll selected dock item smoothly into view
   useEffect(() => {
@@ -280,7 +286,16 @@ export default function StudioPage() {
     if (!location.hash) return;
     const hash = location.hash.slice(1);
     if (hash.startsWith("projects/")) {
-      updateParams({ section: "projects", item: hash.split("/")[1] ?? null }, true);
+      const slug = hash.split("/")[1] ?? null;
+      updateParams(
+        {
+          section: slug ? sectionForProjectSlug(slug) : "research",
+          item: slug,
+        },
+        true,
+      );
+    } else if (hash === "projects") {
+      updateParams({ section: "research", item: null }, true);
     } else if (hash.startsWith("experience/")) {
       updateParams(
         { section: null, item: hash.split("/")[1] ?? null },
@@ -353,7 +368,9 @@ export default function StudioPage() {
   const handleNavigateTarget = useCallback(
     (target: SkillEvidenceLink["target"]) => {
       const nextSection: SectionId =
-        target.kind === "experience" ? "experience" : "projects";
+        target.kind === "experience"
+          ? "experience"
+          : sectionForProjectSlug(target.slug);
       const idx = SECTIONS.findIndex((s) => s.id === nextSection);
       soundEngine.playSectionTransition(Math.max(0, idx));
       setHoveredSlug(null);
@@ -367,22 +384,6 @@ export default function StudioPage() {
       });
     },
     [updateParams],
-  );
-
-  const handleCategoryChange = useCallback(
-    (nextCategory: CategoryId) => {
-      if (nextCategory === category && !selected) return;
-      const idx = categories.findIndex((c) => c.id === nextCategory);
-      soundEngine.playCategoryFilter(idx);
-      setHoveredSlug(null);
-      updateParams({
-        section: "projects",
-        category: nextCategory === "all" ? null : nextCategory,
-        item: null,
-        tab: null,
-      });
-    },
-    [category, selected, updateParams],
   );
 
   const handleSelect = useCallback(
@@ -474,13 +475,11 @@ export default function StudioPage() {
     return (
       <MobilePortfolio
         section={section}
-        category={category}
         items={items}
         selected={selected}
         theaterOpen={theaterOpen}
         resumeOpen={resumeOpen}
         onSectionChange={handleSectionChange}
-        onCategoryChange={handleCategoryChange}
         onSelect={handleSelect}
         onClose={handleClose}
         onStep={handleStep}
@@ -495,21 +494,14 @@ export default function StudioPage() {
 
   const transitionKey = showBootOverlay
     ? "boot-hold"
-    : `${section}:${category}:${selected?.slug ?? "overview"}`;
+    : `${section}:${selected?.slug ?? "overview"}`;
   const selectedIndex = selected
     ? items.findIndex((i) => i.slug === selected.slug)
     : -1;
 
-  const dynamicEyebrow =
-    section === "projects" && category !== "all"
-      ? `${sectionConfig.eyebrowBase} · ${String(items.length).padStart(2, "0")} OF ${projects.length}`
-      : section === "projects"
-        ? `${sectionConfig.eyebrowBase} · ${String(items.length).padStart(2, "0")} ARTIFACTS`
-        : section === "library"
-          ? `${sectionConfig.eyebrowBase} · ${String(items.length).padStart(2, "0")} VOLUMES`
-          : section === "demos"
-            ? `${sectionConfig.eyebrowBase} · ${String(items.length).padStart(2, "0")} LIVE APPS`
-            : sectionConfig.eyebrowBase;
+  const dynamicEyebrow = isProjectSection(section)
+    ? `${sectionConfig.eyebrowBase} · ${String(items.length).padStart(2, "0")} PROJECTS`
+    : sectionConfig.eyebrowBase;
 
   return (
     <div
@@ -690,39 +682,10 @@ export default function StudioPage() {
             <em>{sectionConfig.headlineAccent}</em>
           </h1>
 
-          {section === "projects" && (
-            <div
-              className="spatial-categories"
-              role="group"
-              aria-label="Project categories"
-            >
-              {categories.map((c) => {
-                const count =
-                  c.id === "all"
-                    ? projects.length
-                    : projects.filter((p) => p.category === c.id).length;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={category === c.id}
-                    onClick={() => handleCategoryChange(c.id)}
-                  >
-                    <span>{c.label}</span>
-                    <span className="spatial-categories__count">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           <p className="spatial-hero__desc">
             {hoveredItem
               ? (hoveredItem.hoverDescription ?? hoveredItem.subtitle)
-              : section === "projects" && category !== "all"
-                ? (categories.find((c) => c.id === category)?.description ??
-                  sectionConfig.description)
-                : sectionConfig.description}
+              : sectionConfig.description}
           </p>
         </section>
 

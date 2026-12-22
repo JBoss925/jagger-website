@@ -2,26 +2,24 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import MobilePortfolio from "./MobilePortfolio";
-import { getItemsForSection, type CategoryId } from "./spatialModel";
+import { getItemsForSection, type SectionId } from "./spatialModel";
 
-function renderMobileProjects(
-  category: CategoryId = "all",
-  onCategoryChange = vi.fn(),
+function renderMobileSection(
+  section: SectionId = "research",
+  onSectionChange = vi.fn(),
 ) {
-  const items = getItemsForSection("projects", category, "");
+  const items = getItemsForSection(section, "");
   return {
-    onCategoryChange,
+    onSectionChange,
     ...render(
       <MemoryRouter>
         <MobilePortfolio
-          section="projects"
-          category={category}
+          section={section}
           items={items}
           selected={null}
           theaterOpen={false}
           resumeOpen={false}
-          onSectionChange={vi.fn()}
-          onCategoryChange={onCategoryChange}
+          onSectionChange={onSectionChange}
           onSelect={vi.fn()}
           onClose={vi.fn()}
           onStep={vi.fn()}
@@ -36,48 +34,33 @@ function renderMobileProjects(
   };
 }
 
-describe("MobilePortfolio project category grouping", () => {
-  it("renders Research (6), Systems (7), and Play (5) sections when viewing All work", () => {
-    const { container } = renderMobileProjects("all");
-    const groups = container.querySelectorAll(".mobile-category-group");
-    expect(groups).toHaveLength(3);
+describe("MobilePortfolio top-level Research / Systems / Play navigation", () => {
+  it("renders the five top-level tabs without redundant sub-category filters", () => {
+    const onSectionChange = vi.fn();
+    const { container } = renderMobileSection("research", onSectionChange);
 
-    expect(
-      screen.getByRole("heading", { level: 2, name: /Research/ }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: /Systems/ }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: /Play/ }),
-    ).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Portfolio sections" });
+    const tabLabels = Array.from(nav.querySelectorAll("button")).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(tabLabels).toEqual(["Work", "Research", "Systems", "Play", "About"]);
+    expect(container.querySelector(".mobile-filters")).toBeNull();
 
-    expect(groups[0].querySelectorAll(".mobile-card")).toHaveLength(6);
-    expect(groups[1].querySelectorAll(".mobile-card")).toHaveLength(7);
-    expect(groups[2].querySelectorAll(".mobile-card")).toHaveLength(5);
-    expect(container.querySelectorAll(".mobile-card")).toHaveLength(18);
+    fireEvent.click(screen.getByRole("button", { name: "Systems" }));
+    expect(onSectionChange).toHaveBeenCalledWith("systems");
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(onSectionChange).toHaveBeenCalledWith("play");
   });
 
-  it("switches and filters cleanly across Research, Systems, and Play", () => {
-    const onCategoryChange = vi.fn();
-    renderMobileProjects("all", onCategoryChange);
-
-    fireEvent.click(screen.getByRole("button", { name: /^Research\b/ }));
-    expect(onCategoryChange).toHaveBeenCalledWith("research");
-
-    fireEvent.click(screen.getByRole("button", { name: /^Systems\b/ }));
-    expect(onCategoryChange).toHaveBeenCalledWith("systems");
-
-    fireEvent.click(screen.getByRole("button", { name: /^Play\b/ }));
-    expect(onCategoryChange).toHaveBeenCalledWith("play");
-
-    const { container: researchContainer } = renderMobileProjects("research");
+  it("renders exact project counts in Research (6), Systems (7), and Play (5)", () => {
+    const { container: researchContainer } = renderMobileSection("research");
     expect(researchContainer.querySelectorAll(".mobile-card")).toHaveLength(6);
 
-    const { container: systemsContainer } = renderMobileProjects("systems");
+    const { container: systemsContainer } = renderMobileSection("systems");
     expect(systemsContainer.querySelectorAll(".mobile-card")).toHaveLength(7);
 
-    const { container: playContainer } = renderMobileProjects("play");
+    const { container: playContainer } = renderMobileSection("play");
     expect(playContainer.querySelectorAll(".mobile-card")).toHaveLength(5);
   });
 });

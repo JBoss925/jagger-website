@@ -162,11 +162,7 @@ export default function DetailSheet({
   const resolvedTitleId = titleId ?? `${uid}-title`;
 
   const project: ProjectEntry | null =
-    item.payload.kind === "project" ||
-    item.payload.kind === "demo" ||
-    item.payload.kind === "library"
-      ? item.payload.project
-      : null;
+    item.payload.kind === "project" ? item.payload.project : null;
 
   const paper = project
     ? libraryCatalog.find((p) => p.slug === project.slug) ?? null
@@ -178,12 +174,7 @@ export default function DetailSheet({
   const isWikiDemo = !realDemoHref && Boolean(wikiHref);
   const isInternalDemo = isEmbeddableDemo(demoHref);
 
-  const defaultTab: SheetTab =
-    item.section === "demos" && demoHref
-      ? "demo"
-      : item.section === "library" && paper
-        ? "writing"
-        : "overview";
+  const defaultTab: SheetTab = "overview";
 
   const paramTab = searchParams.get("tab") as SheetTab | null;
 

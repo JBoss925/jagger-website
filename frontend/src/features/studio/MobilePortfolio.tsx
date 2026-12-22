@@ -11,9 +11,8 @@ import { profileContent } from "../../content/profile";
 import { clean } from "./content";
 import {
   SECTIONS,
-  categories,
   getSectionConfig,
-  type CategoryId,
+  isProjectSection,
   type SectionId,
   type SpatialItem,
 } from "./spatialModel";
@@ -23,13 +22,11 @@ import type { SkillEvidenceLink } from "../../types/content";
 
 type MobilePortfolioProps = {
   section: SectionId;
-  category: CategoryId;
   items: SpatialItem[];
   selected: SpatialItem | null;
   theaterOpen: boolean;
   resumeOpen: boolean;
   onSectionChange: (section: SectionId) => void;
-  onCategoryChange: (category: CategoryId) => void;
   onSelect: (slug: string) => void;
   onClose: () => void;
   onStep: (direction: -1 | 1) => void;
@@ -46,13 +43,11 @@ type MobilePortfolioProps = {
  */
 export default function MobilePortfolio({
   section,
-  category,
   items,
   selected,
   theaterOpen,
   resumeOpen,
   onSectionChange,
-  onCategoryChange,
   onSelect,
   onClose,
   onStep,
@@ -399,16 +394,9 @@ export default function MobilePortfolio({
     drawerSwipeRef.current.active = false;
   };
 
-  const eyebrowCount =
-    section === "projects" && category !== "all"
-      ? `${String(items.length).padStart(2, "0")} OF ${profileContent.projects.length} ARTIFACTS`
-      : section === "projects"
-        ? `${String(items.length).padStart(2, "0")} ARTIFACTS`
-        : section === "library"
-          ? `${String(items.length).padStart(2, "0")} VOLUMES`
-          : section === "demos"
-            ? `${String(items.length).padStart(2, "0")} LIVE APPS`
-            : `${String(items.length).padStart(2, "0")} ITEMS`;
+  const eyebrowCount = isProjectSection(section)
+    ? `${String(items.length).padStart(2, "0")} PROJECTS`
+    : `${String(items.length).padStart(2, "0")} ITEMS`;
 
   const fullDropHeight = Math.max(
     typeof window !== "undefined" ? window.innerHeight : 900,
@@ -485,174 +473,66 @@ export default function MobilePortfolio({
           <p className="mobile-intro">{cfg.mobileDescription}</p>
         </section>
 
-        {section === "projects" && (
-          <div
-            className="mobile-filters"
-            role="group"
-            aria-label="Project categories"
-          >
-            {categories.map((c) => {
-              const count =
-                c.id === "all"
-                  ? profileContent.projects.length
-                  : profileContent.projects.filter((p) => p.category === c.id)
-                      .length;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={category === c.id}
-                  onClick={() => onCategoryChange(c.id)}
-                >
-                  {c.label}{" "}
-                  <span className="mobile-filters__count">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="mobile-cards">
+          {items.map((item) => {
+            const img =
+              item.payload.kind === "project"
+                ? item.payload.project.image
+                : undefined;
 
-        {section === "projects" && category === "all" ? (
-          <div className="mobile-category-groups">
-            {profileContent.projectCategories.map((catMeta) => {
-              const groupItems = items.filter(
-                (item) =>
-                  item.payload.kind === "project" &&
-                  item.payload.project.category === catMeta.id,
-              );
-              if (groupItems.length === 0) return null;
-              return (
-                <section
-                  key={catMeta.id}
-                  className="mobile-category-group"
-                  aria-labelledby={`mobile-cat-${catMeta.id}`}
-                >
-                  <header className="mobile-category-group__header">
-                    <h2 id={`mobile-cat-${catMeta.id}`}>
-                      {catMeta.label}
-                      <span>{String(groupItems.length).padStart(2, "0")}</span>
-                    </h2>
-                    <p>{catMeta.description}</p>
-                  </header>
-                  <div className="mobile-cards">
-                    {groupItems.map((item) => {
-                      const img =
-                        item.payload.kind === "project"
-                          ? item.payload.project.image
-                          : undefined;
-                      return (
-                        <button
-                          key={item.uid}
-                          type="button"
-                          className="mobile-card"
-                          onClick={() => onSelect(item.slug)}
-                        >
-                          <div className="mobile-card__top">
-                            <span
-                              className="mobile-card__dot"
-                              style={{ backgroundColor: item.palette.primary }}
-                              aria-hidden="true"
-                            />
-                            <span className="mobile-card__eyebrow">
-                              {item.eyebrow}
-                            </span>
-                            {item.badges?.slice(0, 2).map((badge) => (
-                              <span key={badge} className="mobile-card__badge">
-                                {badge}
-                              </span>
-                            ))}
-                            <span
-                              className="mobile-card__arrow"
-                              aria-hidden="true"
-                            >
-                              ↗
-                            </span>
-                          </div>
+            const logo =
+              item.payload.kind === "experience"
+                ? item.payload.experience.logo
+                : undefined;
 
-                          {img && (
-                            <div className="mobile-card__image">
-                              <img src={img} alt="" loading="lazy" />
-                            </div>
-                          )}
-
-                          <div className="mobile-card__heading">
-                            <div>
-                              <h3>{item.title}</h3>
-                              <p>{item.subtitle}</p>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mobile-cards">
-            {items.map((item) => {
-              const img =
-                item.payload.kind === "project" ||
-                item.payload.kind === "demo" ||
-                item.payload.kind === "library"
-                  ? item.payload.project.image
-                  : undefined;
-
-              const logo =
-                item.payload.kind === "experience"
-                  ? item.payload.experience.logo
-                  : undefined;
-
-              return (
-                <button
-                  key={item.uid}
-                  type="button"
-                  className="mobile-card"
-                  onClick={() => onSelect(item.slug)}
-                >
-                  <div className="mobile-card__top">
-                    <span
-                      className="mobile-card__dot"
-                      style={{ backgroundColor: item.palette.primary }}
-                      aria-hidden="true"
-                    />
-                    <span className="mobile-card__eyebrow">{item.eyebrow}</span>
-                    {item.badges?.slice(0, 2).map((badge) => (
-                      <span key={badge} className="mobile-card__badge">
-                        {badge}
-                      </span>
-                    ))}
-                    <span className="mobile-card__arrow" aria-hidden="true">
-                      ↗
+            return (
+              <button
+                key={item.uid}
+                type="button"
+                className="mobile-card"
+                onClick={() => onSelect(item.slug)}
+              >
+                <div className="mobile-card__top">
+                  <span
+                    className="mobile-card__dot"
+                    style={{ backgroundColor: item.palette.primary }}
+                    aria-hidden="true"
+                  />
+                  <span className="mobile-card__eyebrow">{item.eyebrow}</span>
+                  {item.badges?.slice(0, 2).map((badge) => (
+                    <span key={badge} className="mobile-card__badge">
+                      {badge}
                     </span>
-                  </div>
+                  ))}
+                  <span className="mobile-card__arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </div>
 
-                  {img && (
-                    <div className="mobile-card__image">
-                      <img src={img} alt="" loading="lazy" />
-                    </div>
+                {img && (
+                  <div className="mobile-card__image">
+                    <img src={img} alt="" loading="lazy" />
+                  </div>
+                )}
+
+                <div className="mobile-card__heading">
+                  {logo && (
+                    <img
+                      className="mobile-card__logo"
+                      src={logo}
+                      alt=""
+                      loading="lazy"
+                    />
                   )}
-
-                  <div className="mobile-card__heading">
-                    {logo && (
-                      <img
-                        className="mobile-card__logo"
-                        src={logo}
-                        alt=""
-                        loading="lazy"
-                      />
-                    )}
-                    <div>
-                      <h2>{item.title}</h2>
-                      <p>{item.subtitle}</p>
-                    </div>
+                  <div>
+                    <h2>{item.title}</h2>
+                    <p>{item.subtitle}</p>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
         <footer className="mobile-footer">
           <p>{clean(profileContent.title)}</p>

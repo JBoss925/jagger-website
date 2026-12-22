@@ -174,21 +174,30 @@
     transparent 68%
   );
 }
-.section-demos .spatial-orb--b {
+.section-research .spatial-orb--a {
+  transform: translate3d(8vw, 10vh, 0);
+  background: radial-gradient(
+    circle,
+    rgba(216, 188, 250, 0.52) 0%,
+    rgba(216, 188, 250, 0.24) 36%,
+    transparent 68%
+  );
+}
+.section-systems .spatial-orb--b {
+  transform: translate3d(-10vw, -6vh, 0);
+  background: radial-gradient(
+    circle,
+    rgba(178, 214, 246, 0.48) 0%,
+    rgba(178, 214, 246, 0.22) 36%,
+    transparent 68%
+  );
+}
+.section-play .spatial-orb--b {
   transform: translate3d(-12vw, -8vh, 0);
   background: radial-gradient(
     circle,
     rgba(182, 228, 218, 0.46) 0%,
     rgba(182, 228, 218, 0.2) 36%,
-    transparent 68%
-  );
-}
-.section-library .spatial-orb--a {
-  transform: translate3d(8vw, 10vh, 0);
-  background: radial-gradient(
-    circle,
-    rgba(220, 192, 248, 0.52) 0%,
-    rgba(220, 192, 248, 0.24) 36%,
     transparent 68%
   );
 }

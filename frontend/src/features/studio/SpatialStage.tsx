@@ -214,10 +214,10 @@ function StageArchitecture({
     if (innerRef.current) innerRef.current.rotation.z = -t * 0.05;
   });
 
-  // Hide concentric rings in Experience/Library row layouts unless in Hero plinth mode
+  // Soften concentric rings in Experience row layout unless in Hero plinth mode
   const ringOpacity = hasSelection
     ? 0.42
-    : section === "experience" || section === "library"
+    : section === "experience"
       ? 0.14
       : 0.28;
 
