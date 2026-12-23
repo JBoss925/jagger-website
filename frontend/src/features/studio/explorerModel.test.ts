@@ -47,14 +47,14 @@ describe("spatial explorer content model", () => {
     ]);
 
     expect(filterProjects("", "research").map((item) => item.slug)).toEqual([
-      "erdos-195",
-      "erdos-273",
-      "erdos-558",
       "nfl-rulebook-verification",
       "pipsnet",
       "risk",
       "hearth",
       "aixc-compressor",
+      "erdos-195",
+      "erdos-273",
+      "erdos-558",
     ]);
     expect(filterProjects("", "systems").map((item) => item.slug)).toEqual([
       "ojaml",
@@ -111,10 +111,10 @@ describe("spatial explorer content model", () => {
       filterProjects("Monaco TypeScript", "systems").map((item) => item.slug),
     ).toEqual(["ojaml", "jaggerscript", "portfolio-site"]);
     expect(filterProjects("Lean 4", "research").map((item) => item.slug)).toEqual([
+      "nfl-rulebook-verification",
       "erdos-195",
       "erdos-273",
       "erdos-558",
-      "nfl-rulebook-verification",
     ]);
     expect(filterProjects("jigsaw", "systems")).toEqual([]);
     expect(filterProjects("unfindable-92731", "all")).toEqual([]);

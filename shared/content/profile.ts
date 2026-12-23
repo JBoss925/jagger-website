@@ -832,91 +832,6 @@ export const profileContent: ProfileContent = {
   projectCategories,
   projects: [
     {
-      slug: "erdos-195",
-      title: "Erdős Problem #195",
-      category: "research",
-      description:
-        "A **14-module, 14,309-line, 416-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization and **102-node Living Knowledge Graph** for **Erdős Problem #195** matching DeepMind's **195.lean** by `rfl`—resolving Continuous Erdős #195 (3 ≤ k_cont^{a.e.} ≤ 4) and all mixed-radix maps (k = 4), with **0 `sorry`, 0 `native_decide`, and 451/451 standard-axiom declarations**.",
-      impact:
-        "Refutes k_cont = ∞ and proves the exact continuous counterpart of Adenwalla (2022) via h(x) = x ⊕ ⅓ on staggered (R=4, s=2) polarity shells plus a 10-line Universal Mixed-Radix & Tree Automorphism 4-AP Theorem (k = 4); uncovers the 5-way (1,0,3,2) spectral unification, proves a zero-branching 7-line C < 15/7 bounded-ratio impossibility theorem and Joint (2,3)-scale rigidity (x ≺ −4x), introduces Forced-Precedence Digraph D^(∞) Sound Ambient-Halo CEGAR slashing extinction radii by 16%–29% (DRAT through c = 3.75, solver UNSAT through c = 4.25), and builds a zero-float exact rational (ℚ) 40-row flag-algebra certificate proving limsup T_f(r)/r ≥ 3.4708023376 (full discrete #195 remains open at k ∈ {3, 4}).",
-      stack: [
-        "Lean 4",
-        "Mathlib",
-        "Formal Verification",
-        "Additive Combinatorics",
-        "Continuous Dynamics",
-        "Flag Algebras",
-        "SAT / CEGAR",
-        "Knowledge Graphs",
-        "Theorem Proving",
-        "Lake",
-        "Python",
-        "C"
-      ],
-      image: erdos195Preview,
-      links: [
-        { label: "Open Paper", href: `${PAPERS_URL}/erdos-195` },
-        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/195" }
-      ]
-    },
-    {
-      slug: "erdos-273",
-      title: "Erdős Problem #273",
-      category: "research",
-      description:
-        "An **8-module, 16,632-line, 477-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #273** matching DeepMind's **273.lean** by `rfl`—featuring the **first Lean 4 formalization of BBMST (2022)**, **world-record p_max > 947**, and a **compact 252-congruence System O record** with **0 `sorry` and 0 `native_decide`**.",
-      impact:
-        "Machine-checks our new world record p_max > 947 (p ≥ 953, 92 exact-rational BBMST leaves, smashing Jul 2026's p > 877), infinite 7-smooth impossibility, ω(lcm) ≥ 5, and 8 elementary obstruction families (Profinite Affine Rigidity, Exact Parity Conservation, Dirichlet χ₃ 3-free ω ≥ 11), while constructively verifying a 252-congruence Compact System O world record (max p = 604,801 — 200.2× smaller than our 432-cong witness — 1,013-node CoverTree, plus 253-cong strictly avoiding p = 5).",
-      stack: [
-        "Lean 4",
-        "Mathlib",
-        "Formal Verification",
-        "Number Theory",
-        "Covering Systems",
-        "Theorem Proving",
-        "Pratt Certificates",
-        "BBMST Distortion",
-        "Dependent Types",
-        "Lake",
-        "Python",
-        "C"
-      ],
-      image: erdos273Preview,
-      links: [
-        { label: "Open Paper", href: `${PAPERS_URL}/erdos-273` },
-        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/273" }
-      ]
-    },
-    {
-      slug: "erdos-558",
-      title: "Erdős Problem #558",
-      category: "research",
-      description:
-        "A self-contained, kernel-checked **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #558** on multicolor bipartite Ramsey numbers R_k(K_{s,t})—matching Google DeepMind's **FormalConjectures/ErdosProblems/558.lean** verbatim by `rfl` across **13 modules with 0 `sorry`, 0 `native_decide`, and strictly standard axioms**.",
-      impact:
-        "Proves exact infinite families including the full Burr–Roberts multicolor star theorem, exact small values (R₂(C₄) = 6, R₃(C₄) = 11, R₂(K₂,₃) = 10), a unified spectral trace obstruction yielding R_k(C₄) ≤ k² + k + 1, tight algebraic asymptotics for C₄, K_{2,t} (exact leading constant t − 1), and K₃,₃ via projective norm graphs, and three newly discovered Symmetric Generalized Hadamard frontier records certified by Lean's kernel decide: R₃(K₂,₅) ∈ [37, 40], R₄(K₂,₄) ∈ [49, 53], and R₅(K₂,₃) ∈ [51, 56].",
-      stack: [
-        "Lean 4",
-        "Mathlib",
-        "Formal Verification",
-        "Ramsey Theory",
-        "Extremal Combinatorics",
-        "Theorem Proving",
-        "Spectral Graph Theory",
-        "Algebraic Combinatorics",
-        "Generalized Hadamard Matrices",
-        "Dependent Types",
-        "Lake",
-        "Python",
-        "C"
-      ],
-      image: erdos558Preview,
-      links: [
-        { label: "Open Paper", href: `${PAPERS_URL}/erdos-558` },
-        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/558" }
-      ]
-    },
-    {
       slug: "nfl-rulebook-verification",
       title: "NFL Rulebook Verification",
       category: "research",
@@ -1230,6 +1145,91 @@ export const profileContent: ProfileContent = {
       links: [
         { label: "Open Paper", href: `${PAPERS_URL}/aixc-compressor` },
         { label: "Source", href: "https://github.com/JBoss925/aixc-compressor" }
+      ]
+    },
+    {
+      slug: "erdos-195",
+      title: "Erdős Problem #195",
+      category: "research",
+      description:
+        "A **14-module, 14,309-line, 416-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization and **102-node Living Knowledge Graph** for **Erdős Problem #195** matching DeepMind's **195.lean** by `rfl`—resolving Continuous Erdős #195 (3 ≤ k_cont^{a.e.} ≤ 4) and all mixed-radix maps (k = 4), with **0 `sorry`, 0 `native_decide`, and 451/451 standard-axiom declarations**.",
+      impact:
+        "Refutes k_cont = ∞ and proves the exact continuous counterpart of Adenwalla (2022) via h(x) = x ⊕ ⅓ on staggered (R=4, s=2) polarity shells plus a 10-line Universal Mixed-Radix & Tree Automorphism 4-AP Theorem (k = 4); uncovers the 5-way (1,0,3,2) spectral unification, proves a zero-branching 7-line C < 15/7 bounded-ratio impossibility theorem and Joint (2,3)-scale rigidity (x ≺ −4x), introduces Forced-Precedence Digraph D^(∞) Sound Ambient-Halo CEGAR slashing extinction radii by 16%–29% (DRAT through c = 3.75, solver UNSAT through c = 4.25), and builds a zero-float exact rational (ℚ) 40-row flag-algebra certificate proving limsup T_f(r)/r ≥ 3.4708023376 (full discrete #195 remains open at k ∈ {3, 4}).",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Additive Combinatorics",
+        "Continuous Dynamics",
+        "Flag Algebras",
+        "SAT / CEGAR",
+        "Knowledge Graphs",
+        "Theorem Proving",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos195Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-195` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/195" }
+      ]
+    },
+    {
+      slug: "erdos-273",
+      title: "Erdős Problem #273",
+      category: "research",
+      description:
+        "An **8-module, 16,632-line, 477-theorem pure-kernel Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #273** matching DeepMind's **273.lean** by `rfl`—featuring the **first Lean 4 formalization of BBMST (2022)**, **world-record p_max > 947**, and a **compact 252-congruence System O record** with **0 `sorry` and 0 `native_decide`**.",
+      impact:
+        "Machine-checks our new world record p_max > 947 (p ≥ 953, 92 exact-rational BBMST leaves, smashing Jul 2026's p > 877), infinite 7-smooth impossibility, ω(lcm) ≥ 5, and 8 elementary obstruction families (Profinite Affine Rigidity, Exact Parity Conservation, Dirichlet χ₃ 3-free ω ≥ 11), while constructively verifying a 252-congruence Compact System O world record (max p = 604,801 — 200.2× smaller than our 432-cong witness — 1,013-node CoverTree, plus 253-cong strictly avoiding p = 5).",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Number Theory",
+        "Covering Systems",
+        "Theorem Proving",
+        "Pratt Certificates",
+        "BBMST Distortion",
+        "Dependent Types",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos273Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-273` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/273" }
+      ]
+    },
+    {
+      slug: "erdos-558",
+      title: "Erdős Problem #558",
+      category: "research",
+      description:
+        "A self-contained, kernel-checked **Lean 4.35.0 + Mathlib** formalization of **Erdős Problem #558** on multicolor bipartite Ramsey numbers R_k(K_{s,t})—matching Google DeepMind's **FormalConjectures/ErdosProblems/558.lean** verbatim by `rfl` across **13 modules with 0 `sorry`, 0 `native_decide`, and strictly standard axioms**.",
+      impact:
+        "Proves exact infinite families including the full Burr–Roberts multicolor star theorem, exact small values (R₂(C₄) = 6, R₃(C₄) = 11, R₂(K₂,₃) = 10), a unified spectral trace obstruction yielding R_k(C₄) ≤ k² + k + 1, tight algebraic asymptotics for C₄, K_{2,t} (exact leading constant t − 1), and K₃,₃ via projective norm graphs, and three newly discovered Symmetric Generalized Hadamard frontier records certified by Lean's kernel decide: R₃(K₂,₅) ∈ [37, 40], R₄(K₂,₄) ∈ [49, 53], and R₅(K₂,₃) ∈ [51, 56].",
+      stack: [
+        "Lean 4",
+        "Mathlib",
+        "Formal Verification",
+        "Ramsey Theory",
+        "Extremal Combinatorics",
+        "Theorem Proving",
+        "Spectral Graph Theory",
+        "Algebraic Combinatorics",
+        "Generalized Hadamard Matrices",
+        "Dependent Types",
+        "Lake",
+        "Python",
+        "C"
+      ],
+      image: erdos558Preview,
+      links: [
+        { label: "Open Paper", href: `${PAPERS_URL}/erdos-558` },
+        { label: "Source", href: "https://github.com/JBoss925/erdos-problems/tree/main/558" }
       ]
     },
     {
